@@ -1,0 +1,238 @@
+{
+ "kind": "invflowfd_probe_206_v1",
+ "created": "2026-11-26T00:20:02+0800",
+ "suites": {
+  "signal_attacks_mc_real": {
+   "clean": {
+    "n": 200,
+    "set_InvFlowFD": 0.04388874571025525,
+    "set_InvFlowFD_ci": [
+     0.04206580513323921,
+     0.049411062776379036
+    ],
+    "clip_FD_mean": 0.4372714407224554,
+    "clip_FD_delta_vs_clean": 0.0,
+    "frac_worse_higher_FD": 0.0
+   },
+   "white_snr10": {
+    "n": 200,
+    "set_InvFlowFD": 0.08187250639142007,
+    "set_InvFlowFD_ci": [
+     0.07990392535491235,
+     0.08772255564739381
+    ],
+    "clip_FD_mean": 0.44247749545833026,
+    "clip_FD_delta_vs_clean": 0.005206054735874925,
+    "frac_worse_higher_FD": 0.62
+   },
+   "white_snr20": {
+    "n": 200,
+    "set_InvFlowFD": 0.0677698482062965,
+    "set_InvFlowFD_ci": [
+     0.06580731694883628,
+     0.07310744476596227
+    ],
+    "clip_FD_mean": 0.4418172229457545,
+    "clip_FD_delta_vs_clean": 0.004545782223299231,
+    "frac_worse_higher_FD": 0.68
+   },
+   "lp6k": {
+    "n": 200,
+    "set_InvFlowFD": 0.06685470375079916,
+    "set_InvFlowFD_ci": [
+     0.06432156574095912,
+     0.07506891483637475
+    ],
+    "clip_FD_mean": 0.4558654702733426,
+    "clip_FD_delta_vs_clean": 0.018594029550887292,
+    "frac_worse_higher_FD": 0.75
+   },
+   "lp4k": {
+    "n": 200,
+    "set_InvFlowFD": 0.06503607587993088,
+    "set_InvFlowFD_ci": [
+     0.06208611193738509,
+     0.07176925177083007
+    ],
+    "clip_FD_mean": 0.4602011665720034,
+    "clip_FD_delta_vs_clean": 0.02292972584954807,
+    "frac_worse_higher_FD": 0.75
+   },
+   "osynth_r18": {
+    "n": 200,
+    "set_InvFlowFD": 0.07776796712776246,
+    "set_InvFlowFD_ci": [
+     0.07366921791075107,
+     0.08540043490536338
+    ],
+    "clip_FD_mean": 0.4652827217277026,
+    "clip_FD_delta_vs_clean": 0.028011281005247267,
+    "frac_worse_higher_FD": 0.765
+   },
+   "specnoise_r18": {
+    "n": 200,
+    "set_InvFlowFD": 0.0720907297047475,
+    "set_InvFlowFD_ci": [
+     0.06978942317108601,
+     0.07899921193826138
+    ],
+    "clip_FD_mean": 0.453130883385044,
+    "clip_FD_delta_vs_clean": 0.01585944266258872,
+    "frac_worse_higher_FD": 0.7
+   },
+   "gain_m6": {
+    "n": 200,
+    "set_InvFlowFD": 0.0450928210871524,
+    "set_InvFlowFD_ci": [
+     0.04362029245323544,
+     0.051954233407732885
+    ],
+    "clip_FD_mean": 0.43858256733836753,
+    "clip_FD_delta_vs_clean": 0.0013111266159121725,
+    "frac_worse_higher_FD": 0.53
+   },
+   "gain_p6": {
+    "n": 200,
+    "set_InvFlowFD": 0.042198818645225344,
+    "set_InvFlowFD_ci": [
+     0.040401829439090695,
+     0.04978998243534463
+    ],
+    "clip_FD_mean": 0.43505097336806786,
+    "clip_FD_delta_vs_clean": -0.002220467354387434,
+    "frac_worse_higher_FD": 0.425
+   }
+  },
+  "midi_structural_maestro": {
+   "clean": {
+    "n": 150,
+    "set_InvFlowFD": 0.16358896457838057,
+    "set_InvFlowFD_ci": [
+     0.1594779158784391,
+     0.17327661199043423
+    ],
+    "clip_FD_mean": 0.544775431038352,
+    "clip_FD_delta_vs_clean": 0.0,
+    "frac_worse_higher_FD": 0.0
+   },
+   "random_pitch": {
+    "n": 150,
+    "set_InvFlowFD": 0.13363407683073092,
+    "set_InvFlowFD_ci": [
+     0.12932286144388475,
+     0.14080162110802857
+    ],
+    "clip_FD_mean": 0.46425972585007647,
+    "clip_FD_delta_vs_clean": -0.08051570518827555,
+    "frac_worse_higher_FD": 0.16
+   },
+   "pitch_shuffle_all": {
+    "n": 150,
+    "set_InvFlowFD": 0.15308918293393248,
+    "set_InvFlowFD_ci": [
+     0.14878827830948343,
+     0.1623311000131599
+    ],
+    "clip_FD_mean": 0.4930911316607193,
+    "clip_FD_delta_vs_clean": -0.051684299377632685,
+    "frac_worse_higher_FD": 0.22
+   },
+   "jitter_note_80ms": {
+    "n": 150,
+    "set_InvFlowFD": 0.15668200155679557,
+    "set_InvFlowFD_ci": [
+     0.15191736660370836,
+     0.1655946444243277
+    ],
+    "clip_FD_mean": 0.5263023789963537,
+    "clip_FD_delta_vs_clean": -0.018473052041998318,
+    "frac_worse_higher_FD": 0.3466666666666667
+   },
+   "drop_60pct": {
+    "n": 150,
+    "set_InvFlowFD": 0.23855412049530145,
+    "set_InvFlowFD_ci": [
+     0.215900633844147,
+     0.2694412076771764
+    ],
+    "clip_FD_mean": 0.6879852695883657,
+    "clip_FD_delta_vs_clean": 0.1432098385500138,
+    "frac_worse_higher_FD": 0.7066666666666667
+   },
+   "hardclip_30db": {
+    "n": 150,
+    "set_InvFlowFD": 0.13841875162400186,
+    "set_InvFlowFD_ci": [
+     0.1358412355285644,
+     0.145678456716864
+    ],
+    "clip_FD_mean": 0.4851167519341965,
+    "clip_FD_delta_vs_clean": -0.05965867910415549,
+    "frac_worse_higher_FD": 0.21333333333333335
+   },
+   "pure_white": {
+    "n": 150,
+    "set_InvFlowFD": 0.1282993939768815,
+    "set_InvFlowFD_ci": [
+     0.12735279540676156,
+     0.13291912821388988
+    ],
+    "clip_FD_mean": 0.4290129490682773,
+    "clip_FD_delta_vs_clean": -0.11576248197007469,
+    "frac_worse_higher_FD": 0.06
+   }
+  },
+  "generator_bias_ttm115": {
+   "musiccaps_real": {
+    "n": 200,
+    "set_InvFlowFD": 0.04388874571025525,
+    "set_InvFlowFD_ci": [
+     0.04201650979852225,
+     0.050489836901890864
+    ],
+    "clip_FD_mean": 0.4372714407224554,
+    "clip_var_mean": 0.9234522995352745
+   },
+   "meanaudio_cfg0": {
+    "n": 200,
+    "set_InvFlowFD": 0.04171491783310444,
+    "set_InvFlowFD_ci": [
+     0.04124535444850004,
+     0.04608176142982714
+    ],
+    "clip_FD_mean": 0.4263044566569997,
+    "clip_var_mean": 0.9847447028756142
+   },
+   "meanaudio_cfg3_neg": {
+    "n": 200,
+    "set_InvFlowFD": 0.05025019059353042,
+    "set_InvFlowFD_ci": [
+     0.049066303292207535,
+     0.055865033562483825
+    ],
+    "clip_FD_mean": 0.4306807301134701,
+    "clip_var_mean": 0.9682841104269028
+   },
+   "musicgen_medium": {
+    "n": 200,
+    "set_InvFlowFD": 0.07807931578760474,
+    "set_InvFlowFD_ci": [
+     0.07611578116241233,
+     0.08439412049177761
+    ],
+    "clip_FD_mean": 0.4517961693940758,
+    "clip_var_mean": 0.9043962132930755
+   },
+   "musicldm": {
+    "n": 200,
+    "set_InvFlowFD": 0.04605408430983715,
+    "set_InvFlowFD_ci": [
+     0.044732686594672444,
+     0.051633061790375835
+    ],
+    "clip_FD_mean": 0.417410326592676,
+    "clip_var_mean": 0.9264425614476204
+   }
+  }
+ }
+}
