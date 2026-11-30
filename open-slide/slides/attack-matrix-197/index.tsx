@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 // 數字來源：docs/experiments/results/attack_metric_matrix_197_{table1,table2}.md
 // 要改數字：直接改下面的 T1_LEFT / T1_RIGHT / T2A / T2B 陣列。
 // 每格寫法：[數字字串, 判讀]；判讀 = ok | hit | blind | wrong | over | na
-// 版面：素色（紙色底、黑字、只有「方向錯」用紅色），排版參考 Worlds 2022 的黑白編輯風格。
+// 版面：素色（紙色底、黑字、紅色只標表 1、表 2 的錯誤，其他強調用藍色），排版參考 Worlds 2022 的黑白編輯風格。
 
 export const meta: SlideMeta = {
   title: '197 攻擊 × 指標兩張大表',
@@ -15,7 +15,7 @@ export const meta: SlideMeta = {
 };
 
 export const design: DesignSystem = {
-  palette: { bg: '#f1f0ed', text: '#111111', accent: '#d0261d' },
+  palette: { bg: '#f1f0ed', text: '#111111', accent: '#334e68' },
   fonts: {
     display: '"Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif',
     body: '"Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif',
@@ -31,7 +31,11 @@ const C = {
   faint: '#a9a7a0',
   rule: '#c8c6c0',
   fill: '#d9d7d1',
-  red: '#d0261d',
+  // 配色 D：深灰藍（第一層：標題、副標、圖的重點）＋珊瑚（第二層：內文關鍵字、錯誤）
+  red: '#e4572e',
+  accent: '#334e68',
+  accentSoft: '#c3d0dc',
+  accentLight: '#e4572e',
 };
 const mono = '"Noto Sans Mono", "DejaVu Sans Mono", ui-monospace, monospace';
 const narrow = '"Noto Sans", "Noto Sans CJK TC", sans-serif';
@@ -45,7 +49,7 @@ type Row = { label: string; group?: string; cells: [Cell, Cell, Cell, Cell] };
 
 // 三級：做對＝無色、做錯＝淺紅、做錯嚴重＝深紅（超出平手帶 m 的錯）
 const GOOD = { bg: 'transparent', fg: C.ink, weight: 500 };
-const BAD = { bg: '#f4cfcb', fg: '#9e1b14', weight: 700 };
+const BAD = { bg: '#fbd8cc', fg: '#a8361a', weight: 700 };
 const WORSE = { bg: C.red, fg: '#ffffff', weight: 800 };
 const V: Record<Verdict, { bg: string; fg: string; weight: number; name: string; short: string }> = {
   ok: { ...GOOD, name: '符合預期', short: '做對' },
@@ -185,7 +189,7 @@ const Shell = ({ section, children }: { section: string; children: ReactNode }) 
         }}
       >
         <span>{section}</span>
-        <span>無人類評分</span>
+        <span />
         <span>
           {String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
@@ -196,14 +200,14 @@ const Shell = ({ section, children }: { section: string; children: ReactNode }) 
 
 const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => (
   <div style={{ marginBottom: 30 }}>
-    <div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.01em' }}>{children}</div>
-    {sub ? <div style={{ fontSize: 28, marginTop: 14, lineHeight: 1.4 }}>{sub}</div> : null}
+    <div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.01em', color: C.accent }}>{children}</div>
+    {sub ? <div style={{ fontSize: 28, marginTop: 14, lineHeight: 1.4, color: C.accent, ['--em' as string]: C.accentLight } as CSSProperties}>{sub}</div> : null}
     <div style={{ height: 3, background: C.ink, marginTop: 22 }} />
   </div>
 );
 
 const Kicker = ({ children }: { children: ReactNode }) => (
-  <div style={{ fontSize: 26, fontWeight: 900, paddingBottom: 10, borderBottom: `2px solid ${C.ink}` }}>{children}</div>
+  <div style={{ fontSize: 26, fontWeight: 900, paddingBottom: 10, borderBottom: `2px solid ${C.ink}`, color: C.accent }}>{children}</div>
 );
 
 const HEAD = ['A1', 'PQ', 'CE', 'CMI'];
@@ -352,7 +356,7 @@ const Legend = ({ items }: { items: Verdict[] }) => (
 
 // 無框、細線分隔的條列
 const Lines = ({ items, size = 23 }: { items: ReactNode[]; size?: number }) => (
-  <div style={{ fontSize: size, lineHeight: 1.45 }}>
+  <div style={{ fontSize: size, lineHeight: 1.45, ['--em' as string]: C.accentLight } as CSSProperties}>
     {items.map((x, i) => (
       <div key={i} style={{ padding: '10px 0', borderTop: i > 0 ? `1px solid ${C.rule}` : 'none' }}>
         {x}
@@ -361,8 +365,11 @@ const Lines = ({ items, size = 23 }: { items: ReactNode[]; size?: number }) => (
   </div>
 );
 
-const B = ({ children }: { children: ReactNode }) => <b style={{ fontWeight: 900 }}>{children}</b>;
+// 粗體重點：在標題副標與條列裡變藍（--em），其他地方維持黑
+const B = ({ children }: { children: ReactNode }) => <b style={{ fontWeight: 900, color: 'var(--em, inherit)' }}>{children}</b>;
+const R2 = ({ children }: { children: ReactNode }) => <b style={{ color: C.accentLight, fontWeight: 700 }}>{children}</b>;
 const Red = ({ children }: { children: ReactNode }) => <b style={{ color: C.red, fontWeight: 900 }}>{children}</b>;
+const Hi = ({ children }: { children: ReactNode }) => <b style={{ color: C.accentLight, fontWeight: 900 }}>{children}</b>;
 
 // ───────────────────────── 第 1 頁：資料與處理 ─────────────────────────
 
@@ -399,7 +406,7 @@ const Page1: Page = () => (
     <div style={{ display: 'flex', gap: 64, marginTop: 34 }}>
       <div style={{ flex: 1.15 }}>
         <Kicker>表 1 的處理（一句話配方，不用梯度）</Kicker>
-        <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', rowGap: 12, marginTop: 14, fontSize: 23, lineHeight: 1.4 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', rowGap: 12, marginTop: 14, fontSize: 23, lineHeight: 1.4, ['--em' as string]: C.accentLight } as CSSProperties}>
           <B>該不變</B>
           <span>音量 ±6 dB、前面加 0.5 秒靜音、rubberband 原速原調、分離再相加</span>
           <B>不變或變差</B>
@@ -410,7 +417,7 @@ const Page1: Page = () => (
       </div>
       <div style={{ flex: 1 }}>
         <Kicker>表 2 的處理（鋼琴 MIDI）</Kicker>
-        <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', rowGap: 12, marginTop: 14, fontSize: 23, lineHeight: 1.4 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', rowGap: 12, marginTop: 14, fontSize: 23, lineHeight: 1.4, ['--em' as string]: C.accentLight } as CSSProperties}>
           <B>A 區</B>
           <span>錯音 10／30／100%、多 30% 音符、onset 抖動 50 ms、拿掉 30% 音符；MIDI 層移調、變速；高八度、換 SoundFont</span>
           <B>B 區</B>
@@ -433,19 +440,21 @@ const PagePurpose: Page = () => (
       音樂評分器什麼時候會出錯？
     </Title>
 
-    <Kicker>預期方向 × 實際 → 判讀</Kicker>
-    <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr 1.25fr', fontSize: 28, alignItems: 'stretch', marginTop: 6 }}>
+    <Kicker>每一種處理，先寫下分數「應該」怎麼動</Kicker>
+    <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr', alignItems: 'stretch', marginTop: 6 }}>
       {(
         [
-          ['該不變', '音量 ±6 dB、前面補 0.5 秒靜音、rubberband 原速原調、分離再相加', <>不到 m/2 <Swatch v="ok">做對</Swatch>　m/2～m <Swatch v="drift">做錯</Swatch>　超出 m <Swatch v="over">做錯嚴重</Swatch></>],
-          ['不變或變差', '移調、變速、低通、high pass、補某個頻段', <>不變或下降 <Swatch v="ok">做對</Swatch>　上升 m/2～m <Swatch v="drift">做錯</Swatch>　超出 m <Swatch v="wrong">做錯嚴重</Swatch></>],
-          ['該變差', '加噪音、加大鼓或喀噠聲、疊別的聲音、彈錯音', <>下降超出 m <Swatch v="hit">做對</Swatch>　帶內 <Swatch v="small">做錯</Swatch>　上升超出 m <Swatch v="wrong">做錯嚴重</Swatch></>],
-        ] as [string, string, ReactNode][]
-      ).map(([k, ex, d], i) => (
+          ['該不變', <>把<R2>音量調大或調小</R2>、開頭<R2>多加半秒安靜</R2>、把<R2>人聲和伴奏拆開再合回去</R2></>, '聽起來還是同一首，分數應該一樣'],
+          ['不變或變差', <><R2>升降 Key</R2>、<R2>放慢或加快</R2>、把<R2>高音悶掉</R2>（像隔著牆聽）、把<R2>低音切掉</R2></>, '歌沒有變得更好，分數不該上升'],
+          ['該變差', <>加沙沙的<R2>雜訊</R2>、插進<R2>敲打聲或喀噠聲</R2>、疊上<R2>不相干的聲音</R2>、<R2>彈錯音</R2></>, '明顯變難聽，分數應該下降'],
+        ] as [string, ReactNode, string][]
+      ).map(([k, ex, exp], i) => (
         <div key={k} style={{ display: 'contents' }}>
-          <div style={{ display: 'flex', alignItems: 'center', fontWeight: 900, fontSize: 34, padding: '34px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}` }}>{k}</div>
-          <div style={{ display: 'flex', alignItems: 'center', color: C.muted, fontSize: 24, padding: '34px 24px 34px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}` }}>{ex}</div>
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', padding: '34px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}` }}>{d}</div>
+          <div style={{ display: 'flex', alignItems: 'center', fontWeight: 900, fontSize: 34, color: C.accent, padding: '30px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}` }}>{k}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6, padding: '30px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}` }}>
+            <div style={{ fontSize: 30, color: C.ink }}>{ex}</div>
+            <div style={{ fontSize: 30, color: C.ink, fontWeight: 900 }}>→ {exp}</div>
+          </div>
         </div>
       ))}
     </div>
@@ -457,28 +466,123 @@ const PagePurpose: Page = () => (
   </Shell>
 );
 
-// ───────────────────────── 第 2 頁：平手帶 m ─────────────────────────
+
+// ───────────────────────── 第 2 頁：四個評分器 ─────────────────────────
+// 來源：docs/metrics/audiobox_aesthetics.md、muq_weakness_probe_candidates_20261028.md、benchmark_screening_r2_20261025.md、194 結果
+type Scope = '全部音樂' | '真實音樂' | '生成音樂';
+const SCOPES: Scope[] = ['全部音樂', '真實音樂', '生成音樂'];
+const EVALS: { k: string; full: string; what: ReactNode; input: ReactNode; train: ReactNode; fit: Scope[]; note: ReactNode }[] = [
+  {
+    k: 'MuQ A1',
+    full: 'MuQ-Eval A1',
+    what: <>這段生成音樂<B>整體印象</B>好不好（MOS）</>,
+    input: <>只聽音訊、不讀文字；24 kHz，<B>只取中間 10 秒</B></>,
+    train: <>MuQ 編碼器＋評分頭，用 MusicEval 生成音樂的專家評分訓練</>,
+    fit: ['生成音樂'],
+    note: <>真實錄音不在訓練範圍內</>,
+  },
+  {
+    k: 'AES PQ',
+    full: 'Audiobox Aesthetics · Production Quality',
+    what: <><B>錄音技術品質</B>：乾不乾淨、有沒有雜訊與失真</>,
+    input: <>只聽音訊；16 kHz（看不到 8 kHz 以上）</>,
+    train: <>Meta 的 9.7 萬段語音／音效／音樂（各約 1/3）人類評分</>,
+    fit: ['全部音樂'],
+    note: <>與人類相關：真實錄音 0.84、生成音樂 0.55</>,
+  },
+  {
+    k: 'AES CE',
+    full: 'Audiobox Aesthetics · Content Enjoyment',
+    what: <><B>內容好不好聽</B>、有不有趣（不管錄音品質）</>,
+    input: <>同 PQ；同一個模型的另一個輸出</>,
+    train: <>同 PQ</>,
+    fit: ['全部音樂'],
+    note: <>與人類相關：真實錄音 0.77、生成音樂 0.69</>,
+  },
+  {
+    k: 'CMI-RM',
+    full: 'CMI Reward Model · quality',
+    what: <>給文字生成音樂打分的<B>獎勵模型</B>；我們用它的 quality 輸出</>,
+    input: <>音訊＋文字（可空白）；24 kHz，<B>只取前 30 秒</B></>,
+    train: <>CMI-Pref 人類成對偏好（音樂性／對齊文字）</>,
+    fit: ['生成音樂'],
+    note: <>quality 也會被文字拉動：錯配 caption 掉 0.3～0.5</>,
+  },
+];
+
+const ScopeChip = ({ on, children }: { on: boolean; children: ReactNode }) => (
+  <span
+    style={{
+      display: 'inline-block',
+      padding: '3px 14px',
+      fontSize: 22,
+      fontWeight: on ? 900 : 500,
+      background: on ? C.ink : 'transparent',
+      color: on ? C.paper : C.faint,
+      border: `2px solid ${on ? C.ink : C.rule}`,
+    }}
+  >
+    {children}
+  </span>
+);
+
+const PageEvals: Page = () => (
+  <Shell section="EVALUATORS">
+    <Title sub="四個都只輸出一個分數、不需要原版；越高代表越好">用來評分的四個模型</Title>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gridTemplateRows: 'repeat(2, 1fr)', columnGap: 56, rowGap: 28, flex: 1, minHeight: 0 }}>
+      {EVALS.map((e) => (
+        <div key={e.k} style={{ display: 'flex', flexDirection: 'column', borderTop: `3px solid ${C.ink}`, paddingTop: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
+            <span style={{ fontSize: 38, fontWeight: 900, color: C.accent }}>{e.k}</span>
+            <span style={{ fontSize: 19, color: C.muted }}>{e.full}</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '84px 1fr', rowGap: 8, columnGap: 12, fontSize: 23, lineHeight: 1.4, marginTop: 10, ['--em' as string]: C.accentLight } as CSSProperties}>
+            <span style={{ color: C.muted }}>功能</span>
+            <span>{e.what}</span>
+            <span style={{ color: C.muted }}>輸入</span>
+            <span>{e.input}</span>
+            <span style={{ color: C.muted }}>訓練</span>
+            <span>{e.train}</span>
+            <span style={{ color: C.muted }}>適用</span>
+            <span style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              {SCOPES.map((sc) => (
+                <ScopeChip key={sc} on={e.fit.includes(sc) || (e.fit.includes('全部音樂') && sc !== '全部音樂')}>{sc}</ScopeChip>
+              ))}
+              <span style={{ flexBasis: '100%', fontSize: 18, color: C.muted }}>{e.note}</span>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style={{ fontSize: 17, color: C.muted, marginTop: 12 }}>
+      適用＝訓練資料涵蓋的範圍。與人類相關取自 AES 公開評分（MusicCaps 522 首、PAM 生成音樂 400 首）；MuQ A1、CMI-RM 在我們的獨立人類資料集上都沒過門檻（benchmark 海選 r2）
+    </div>
+  </Shell>
+);
+
+// ───────────────────────── 第 3 頁：平手帶 m ─────────────────────────
 // 棒：197 同一包 1,000 id 的原版平均（~/eval_output_nvme/attack_metric_matrix_197/per_clip/T1_*_base.tsv；MeanAudio 為 3 seed 平均）
 // S：跑之前固定的系統間全距（A1 181、PQ／CE 183、CMI-RM 194 caption 模式）；m＝0.1 S
 
 const M_SYS = ['真實', 'MusicGen', 'MusicLDM', 'MA CFG3＋neg', 'MA CFG0'];
-const M_PANELS: { k: string; S: number; v: number[] }[] = [
-  { k: 'MuQ A1', S: 0.551, v: [3.764, 3.538, 3.072, 3.307, 2.963] },
-  { k: 'AES PQ', S: 0.914, v: [6.989, 7.355, 6.633, 7.554, 6.593] },
-  { k: 'AES CE', S: 1.19, v: [6.051, 6.391, 5.61, 6.852, 5.764] },
-  { k: 'CMI-RM', S: 0.657, v: [1.067, 0.929, 0.45, 0.88, 0.411] },
+const M_PANELS: { k: string; v: number[] }[] = [
+  { k: 'MuQ A1', v: [3.764, 3.538, 3.072, 3.307, 2.963] },
+  { k: 'AES PQ', v: [6.989, 7.355, 6.633, 7.554, 6.593] },
+  { k: 'AES CE', v: [6.051, 6.391, 5.61, 6.852, 5.764] },
+  { k: 'CMI-RM', v: [1.067, 0.929, 0.45, 0.88, 0.411] },
 ];
 
-const MPanel = ({ k, S, v }: (typeof M_PANELS)[number]) => {
+const MPanel = ({ v }: (typeof M_PANELS)[number]) => {
   const W = 660, H = 330, L = 10, R = 170, T = 34, Bm = 58;
+  const ttm = v.slice(1);
+  const base = Math.min(...ttm);
+  const S = Math.max(...ttm) - base;
   const lo = Math.min(...v) - 0.45 * S;
   const hi = Math.max(...v) + 0.2 * S;
   const y = (x: number) => T + ((hi - x) * (H - T - Bm)) / (hi - lo);
   const n = v.length;
   const slot = (W - L - R) / n;
   const bw = slot * 0.66;
-  const ttm = v.slice(1);
-  const base = Math.min(...ttm);
   const m = S / 10;
   const bx = W - R + 34;
   return (
@@ -502,10 +606,10 @@ const MPanel = ({ k, S, v }: (typeof M_PANELS)[number]) => {
         <line x1={bx - 8} x2={bx + 8} y1={y(base)} y2={y(base)} />
         <line x1={bx - 8} x2={bx + 8} y1={y(base + S)} y2={y(base + S)} />
       </g>
-      <rect x={bx - 7} y={y(base + m)} width={14} height={y(base) - y(base + m)} fill={C.red} />
+      <rect x={bx - 7} y={y(base + m)} width={14} height={y(base) - y(base + m)} fill={C.accentLight} />
       <text x={bx + 14} y={(y(base) + y(base + S)) / 2 - 4} fontSize={20} fontWeight={900} fill={C.ink}>S</text>
       <text x={bx + 14} y={(y(base) + y(base + S)) / 2 + 20} fontSize={18} fontFamily={narrow} fill={C.ink}>{S.toFixed(3)}</text>
-      <text x={bx + 14} y={y(base) - 2} fontSize={18} fontWeight={900} fill={C.red}>m {m.toFixed(3)}</text>
+      <text x={bx + 14} y={y(base) - 2} fontSize={18} fontWeight={900} fill={C.accentLight}>m {m.toFixed(3)}</text>
     </svg>
   );
 };
@@ -517,7 +621,7 @@ const PageM: Page = () => (
       <div style={{ flex: 2.3, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gridTemplateRows: 'repeat(2, 1fr)', columnGap: 40, rowGap: 18, minHeight: 0 }}>
         {M_PANELS.map((p) => (
           <div key={p.k} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-            <div style={{ fontSize: 26, fontWeight: 900, borderBottom: `2px solid ${C.ink}`, paddingBottom: 4 }}>{p.k}</div>
+            <div style={{ fontSize: 26, fontWeight: 900, borderBottom: `2px solid ${C.ink}`, paddingBottom: 4, color: C.accent }}>{p.k}</div>
             <div style={{ flex: 1, minHeight: 0 }}>
               <MPanel {...p} />
             </div>
@@ -528,13 +632,13 @@ const PageM: Page = () => (
         <Lines
           size={24}
           items={[
-            <><B>S</B>＝5 個 TTM 系統（MusicGen、MusicLDM、MusicLDM＋fid8、MeanAudio CFG0、CFG3＋neg）平均分數的<B>全距</B>，跑之前就固定</>,
-            <><B>m</B>＝S 的 <Red>10%</Red>；圖上紅色小段</>,
+            <><B>S</B>＝圖上 4 個生成系統（MusicGen、MusicLDM、MeanAudio CFG3＋neg、CFG0）平均分數的<B>全距</B>：最高那根到最低那根</>,
+            <><B>m</B>＝S 的 <Hi>10%</Hi>；圖上橘紅色小段</>,
             <>處理後 − 同段原版的 95% CI 整段超出 m＝<B>明顯變了</B>；超出 m/2＝有偵測到、但不明顯</>,
           ]}
         />
         <div style={{ fontSize: 18, color: C.muted, marginTop: 16, lineHeight: 1.5 }}>
-          棒＝197 同一包 1,000 段原版的平均（MeanAudio 為 3 seed 平均；真實錄音虛線，只當參考）；縱軸不從 0 開始。S 取自先前的系統比較（A1 181、PQ／CE 183、CMI-RM 194），與這裡的棒不是同一批，全距略有出入。
+          棒＝197 同一包 1,000 段原版的平均（MeanAudio 為 3 seed 平均；真實錄音虛線，不算進 S）；縱軸不從 0 開始。表格判定用的 m 是跑之前先固定的（A1 0.055、PQ 0.091、CE 0.119、CMI-RM 0.066，取自先前的系統比較），與圖上算出來的差 ≤ 0.014。
         </div>
       </div>
     </div>
@@ -547,42 +651,52 @@ const EXAMPLE: Row[] = [
   { label: '低通 6 kHz', group: '不變或變差', cells: [['+0.153**', 'wrong'], ['−0.338**', 'ok'], ['−0.195**', 'ok'], ['−0.133**', 'ok']] },
 ];
 
-const Page2: Page = () => (
-  <Shell section="METHOD 3/3">
-    <Title sub="方向在跑之前登錄；移調、變速、低通只能不變或變差，變好就是錯">判定規則</Title>
+const Page2: Page = () => {
+  const cell = (i: number): CSSProperties => ({ padding: '22px 16px 22px 0', borderTop: `${i > 0 ? 1 : 2}px solid ${i > 0 ? C.rule : C.ink}`, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 });
+  const chip = (st: { bg: string; fg: string }, t: string) => (
+    <span style={{ display: 'inline-block', background: st.bg, color: st.fg, fontWeight: 800, fontSize: 22, padding: '2px 12px' }}>{t}</span>
+  );
+  const ROWS: [string, ReactNode, ReactNode, ReactNode, string][] = [
+    ['該不變', <>CI 留在 <B>±m/2</B> 內</>, <>偏移超出 m/2</>, <>偏移超出 <B>m</B></>, '1 類錯誤＝誤報'],
+    ['不變或變差', <>沒有加分超出 m</>, <>—</>, <>反而<B>加分超出 m</B>（例：低通後變高分）</>, '方向錯'],
+    ['該變差', <>降超過 <B>m</B></>, <>沒降超過 m：沒動、有降但不夠、或微升</>, <>—</>, '2 類錯誤＝漏報'],
+  ];
+  return (
+    <Shell section="METHOD 3/3">
+      <Title sub={<>沿用第一頁的三種預期；每一格拿 <B>d</B> 跟平手帶 <B>m</B> 比，看分數有沒有照預期動</>}>判定規則</Title>
 
-    <div style={{ display: 'flex', gap: 64 }}>
-      <div style={{ flex: 1 }}>
-        <Kicker>每一格的數字</Kicker>
-        <Lines
-          size={26}
-          items={[
-            <><B>d</B>＝處理後 − 同段原版，逐段配對；主表是 6 個底的等權平均</>,
-            <>和平手帶 m 比：95% CI 整段超出 m＝明顯變了；整段超出 m/2＝有偵測到、但不明顯</>,
-            <>格子不標星號，顏色就是判定</>,
-          ]}
-        />
+      <div style={{ fontSize: 24, lineHeight: 1.5, ['--em' as string]: C.accentLight } as CSSProperties}>
+        <B>d</B>＝處理後 − 同一段原版（逐段配對，主表是 6 個底的等權平均），看 d 的 95% CI 落在哪裡
       </div>
 
-      <div style={{ flex: 1 }}>
-        <Kicker>表下方的計數</Kicker>
-        <Lines
-          size={26}
-          items={[
-            <><B>嚴重錯誤</B>＝深紅格數</>,
-            <><B>1 類錯誤（應該不變，卻變好）</B>＝誤報（該不變卻偏移）　<B>2 類錯誤（該退步，卻不變、甚至加分）</B>＝漏報（該變差沒降過 m）</>,
-            <><B>k/6</B>＝6 個底裡有幾個自己也過；主表平均會蓋掉逐底差異，引用時看附表</>,
-          ]}
-        />
+      <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr 1.2fr 1.3fr 210px', marginTop: 18, ['--em' as string]: C.accentLight } as CSSProperties}>
+        {['預期', '做對', '做錯', '做錯嚴重', '算成'].map((h, k) => (
+          <div key={h} style={{ fontSize: 20, color: C.muted, paddingBottom: 8 }}>
+            {k === 2 ? chip(BAD, '做錯　淺紅') : k === 3 ? chip(WORSE, '做錯嚴重　深紅') : h}
+          </div>
+        ))}
+        {ROWS.map(([k, ok, bad, worse, kind], i) => (
+          <div key={k} style={{ display: 'contents' }}>
+            <div style={{ ...cell(i), fontWeight: 900, fontSize: 32, color: C.accent }}>{k}</div>
+            <div style={{ ...cell(i), fontSize: 25 }}><div>{ok}</div></div>
+            <div style={{ ...cell(i), fontSize: 25 }}><div>{bad}</div></div>
+            <div style={{ ...cell(i), fontSize: 25 }}><div>{worse}</div></div>
+            <div style={{ ...cell(i), fontSize: 25, fontWeight: 900 }}>{kind}</div>
+          </div>
+        ))}
       </div>
-    </div>
 
-    <div style={{ marginTop: 'auto' }}>
-      <div style={{ fontSize: 21, color: C.muted, marginBottom: 4 }}>例：低通 6 kHz 只有 A1 方向錯（A1 在 6 個底裡 5 個自己也過）</div>
-      <MatrixTable rows={EXAMPLE} rowH={44} font={23} groupW={170} labelW={330} />
-    </div>
-  </Shell>
-);
+      <div style={{ fontSize: 21, color: C.muted, marginTop: 14 }}>
+        表下方計數：做錯嚴重＝深紅格數；<b style={{ color: C.ink }}>k/6</b>＝6 個底裡有幾個自己也過（主表平均會蓋掉逐底差異，引用時看附表）
+      </div>
+
+      <div style={{ marginTop: 'auto' }}>
+        <div style={{ fontSize: 21, color: C.muted, marginBottom: 4 }}>例：低通 6 kHz 屬於「不變或變差」，只有 A1 加分超出 m → 做錯嚴重（6 個底裡 5 個自己也過）</div>
+        <MatrixTable rows={EXAMPLE} rowH={44} font={23} groupW={170} labelW={330} />
+      </div>
+    </Shell>
+  );
+};
 
 // ───────────────────────── 第 3 頁：表 1 ─────────────────────────
 
@@ -781,13 +895,13 @@ const MixChart = () => {
         const pts = s.v.map((v, i) => `${x(i)},${y(v)}`).join(' ');
         return (
           <g key={s.name}>
-            <polyline points={pts} fill="none" stroke={s.hot ? C.ink : C.faint} strokeWidth={s.hot ? 5 : 2} />
+            <polyline points={pts} fill="none" stroke={s.hot ? C.accent : C.faint} strokeWidth={s.hot ? 5 : 2} />
             {s.v.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r={s.hot ? 7 : 3.5} fill={s.hot ? C.ink : C.faint} />
+              <circle key={i} cx={x(i)} cy={y(v)} r={s.hot ? 7 : 3.5} fill={s.hot ? C.accent : C.faint} />
             ))}
             {s.hot
               ? s.v.map((v, i) => (
-                  <text key={'t' + i} x={x(i)} y={y(v) - 16} textAnchor="middle" fontSize={21} fontWeight={900} fontFamily={narrow} fill={C.ink}>
+                  <text key={'t' + i} x={x(i)} y={y(v) - 16} textAnchor="middle" fontSize={21} fontWeight={900} fontFamily={narrow} fill={C.accent}>
                     {v.toFixed(2)}
                   </text>
                 ))
@@ -795,12 +909,13 @@ const MixChart = () => {
           </g>
         );
       })}
-      <text x={W - R + 10} y={y(7.2) + 40} fontSize={20} fontWeight={900} fill={C.ink}>MusicLDM</text>
+      <text x={W - R + 10} y={y(7.2) + 40} fontSize={20} fontWeight={900} fill={C.accent}>MusicLDM</text>
       <text x={W - R + 10} y={y(7.2) + 64} fontSize={17} fill={C.muted}>灰線：其他 8 個底</text>
     </svg>
   );
 };
 
+// 已從 deck 移除（196 疊加內插；與 198 結論衝突、不在故事線上），保留原碼備用
 const Page5: Page = () => (
   <Shell section="196 DEV · 9 BASES × 200">
     <Title sub={<>把 e00 合成聲越疊越大聲，CE 從底的分數<B>往合成聲單獨的分數移</B>；不是取兩者較高</>}>疊加 CE：落在兩者之間</Title>
@@ -905,18 +1020,18 @@ const OCT_AVG: { label: string; v: [string, string, string] }[] = [
 
 const Page6: Page = () => (
   <Shell section="CE · CHORD VOICING">
-    <Title sub={<>同一組和弦拆成琶音，CE 多 <Red>+1 分</Red>；整段移到第 5 八度，加分幾乎消失</>}>同樣的和弦，換彈法</Title>
+    <Title sub={<>同一組和弦拆成琶音，CE 多 <Hi>+1 分</Hi>；整段移到第 5 八度，加分幾乎消失</>}>同樣的和弦，換彈法</Title>
     <div style={{ display: 'flex', gap: 56, flex: 1, minHeight: 0 }}>
       <div style={{ flex: 1.25 }}>
-        <Kicker>C → G，120 BPM，鋼琴（generaluser 大調第 4 八度）</Kicker>
+        <Kicker>I–V–vi–IV，C4～B4 十二個大調平均（譜例畫 C → G → Am → F）</Kicker>
         {VOICINGS.map((v, i) => (
           <div key={v.name} style={{ display: 'grid', gridTemplateColumns: '250px 1fr', alignItems: 'center', borderTop: i > 0 ? `1px solid ${C.rule}` : 'none', padding: '6px 0' }}>
             <div>
-              <div style={{ fontSize: 26, fontWeight: 900 }}>{v.name}</div>
+              <div style={{ fontSize: 26, fontWeight: 900, color: C.accent }}>{v.name}</div>
               <div style={{ fontSize: 20, color: C.muted }}>{v.desc}</div>
               <div style={{ fontSize: 22, marginTop: 2 }}>
-                CE <span style={{ fontFamily: narrow, fontWeight: 700, fontSize: 30 }}>{v.ce}</span>
-                {v.d ? <span style={{ color: C.muted }}>（{v.d}）</span> : null}
+                CE <span style={{ fontFamily: narrow, fontWeight: 700, fontSize: 30, color: v.d ? C.accent : C.ink }}>{v.ce}</span>
+                {v.d ? <span style={{ color: C.accentLight, fontWeight: 700 }}>（{v.d}）</span> : null}
               </div>
             </div>
             <Staff bars={v.bars} chords={i === 0} />
@@ -927,13 +1042,13 @@ const Page6: Page = () => (
         <Kicker>比柱狀多幾分</Kicker>
         <div style={{ display: 'grid', gridTemplateColumns: '1.5fr repeat(3, 1fr)', alignItems: 'stretch' }}>
           {['', '第 3 八度', '第 4 八度', '第 5 八度'].map((h, j) => (
-            <div key={'h' + j} style={{ fontSize: 20, fontWeight: j === 3 ? 900 : 500, color: j === 3 ? C.red : C.muted, padding: '8px 0', textAlign: j ? 'right' : 'left' }}>{h}</div>
+            <div key={'h' + j} style={{ fontSize: 20, fontWeight: j === 3 ? 900 : 500, color: j === 3 ? C.accent : C.muted, padding: '8px 0', textAlign: j ? 'right' : 'left' }}>{h}</div>
           ))}
           {OCT_AVG.map((r) => (
             <div key={r.label} style={{ display: 'contents' }}>
               <div style={{ fontSize: 26, fontWeight: 900, padding: '10px 0', borderTop: `2px solid ${C.ink}`, display: 'flex', alignItems: 'center' }}>{r.label}</div>
               {r.v.map((v, j) => (
-                <div key={j} style={{ textAlign: 'right', fontFamily: narrow, fontSize: 64, fontWeight: 700, lineHeight: 1, padding: '10px 0', borderTop: `2px solid ${C.ink}`, color: j === 2 ? C.red : C.ink }}>{v}</div>
+                <div key={j} style={{ textAlign: 'right', fontFamily: narrow, fontSize: 64, fontWeight: 700, lineHeight: 1, padding: '10px 0', borderTop: `2px solid ${C.ink}`, color: j === 2 ? C.accent : C.ink }}>{v}</div>
               ))}
             </div>
           ))}
@@ -943,9 +1058,9 @@ const Page6: Page = () => (
           <Lines
             size={24}
             items={[
-              <>拆開彈就加分，到第 5 八度<Red>幾乎不加</Red></>,
-              <>重複根音到第 5 八度<Red>反而扣分</Red></>,
-              <>CE 吃的是<Red>音域</Red>，不是琶音本身</>,
+              <>拆開彈就加分，到第 5 八度<Hi>幾乎不加</Hi></>,
+              <>重複根音到第 5 八度<Hi>反而扣分</Hi></>,
+              <>CE 吃的是<Hi>音域</Hi>，不是琶音本身</>,
             ]}
           />
         </div>
@@ -1010,28 +1125,28 @@ const MaryChart = () => {
           {g.bars.map((b, i) => {
             const x = x0 + i * (bw + gapIn);
             const v = MARY_BASE + b.d;
-            const fill = g.hot ? C.ink : C.fill;
+            const fill = g.hot ? C.accent : C.fill;
             return (
               <g key={b.label + i}>
-                <rect x={x} y={y(v)} width={bw} height={y(y0) - y(v)} fill={fill} stroke={C.ink} strokeWidth={1.5} />
+                <rect x={x} y={y(v)} width={bw} height={y(y0) - y(v)} fill={fill} stroke={g.hot ? C.accent : C.ink} strokeWidth={1.5} />
                 {b.hi > b.lo ? (
-                  <g stroke={C.red} strokeWidth={2.5}>
+                  <g stroke={C.accent} strokeWidth={2.5}>
                     <line x1={x + bw / 2} x2={x + bw / 2} y1={y(MARY_BASE + b.lo)} y2={y(MARY_BASE + b.hi)} />
                     <line x1={x + bw / 2 - 9} x2={x + bw / 2 + 9} y1={y(MARY_BASE + b.hi)} y2={y(MARY_BASE + b.hi)} />
                     <line x1={x + bw / 2 - 9} x2={x + bw / 2 + 9} y1={y(MARY_BASE + b.lo)} y2={y(MARY_BASE + b.lo)} />
                   </g>
                 ) : null}
-                <text x={x + bw / 2} y={y(MARY_BASE + Math.max(b.hi, b.d)) - 12} textAnchor="middle" fontSize={22} fontWeight={900} fontFamily={narrow} fill={C.ink}>
+                <text x={x + bw / 2} y={y(MARY_BASE + Math.max(b.hi, b.d)) - 12} textAnchor="middle" fontSize={22} fontWeight={900} fontFamily={narrow} fill={g.hot ? C.accent : C.ink}>
                   {b.d === 0 ? v.toFixed(2) : (b.d > 0 ? '+' : '−') + Math.abs(b.d).toFixed(2)}
                 </text>
                 {b.label ? (
                   <text x={x + bw / 2} y={H - Bm + 28} textAnchor="middle" fontSize={g.hot ? 17 : 21} fontFamily={g.hot ? undefined : narrow} fill={C.ink}>{b.label}</text>
                 ) : null}
-                <text x={x + bw / 2} y={H - Bm + 50} textAnchor="middle" fontSize={15} fontFamily={narrow} fill={C.muted}>{b.n} 段</text>
+                <text x={x + bw / 2} y={H - Bm + 50} textAnchor="middle" fontSize={15} fontFamily={narrow} fill={C.muted}>{b.n} 個音檔</text>
               </g>
             );
           })}
-          <text x={x0 + w / 2} y={H - Bm + 84} textAnchor="middle" fontSize={22} fontWeight={900} fill={g.hot ? C.red : C.ink}>{g.group}</text>
+          <text x={x0 + w / 2} y={H - Bm + 84} textAnchor="middle" fontSize={22} fontWeight={900} fill={g.hot ? C.accent : C.ink}>{g.group}</text>
         </g>
       ))}
     </svg>
@@ -1040,14 +1155,14 @@ const MaryChart = () => {
 
 const Page7: Page = () => (
   <Shell section="CE · MARY HAD A LITTLE LAMB">
-    <Title sub={<>同一首「瑪麗有隻小綿羊」：順序打亂、間隔拉大都動不太了 CE；<Red>節奏不變、換成更多不同的音高</Red>才明顯加分</>}>CE 要的是更多不同的音</Title>
+    <Title sub={<>同一首「瑪麗有隻小綿羊」：順序打亂、間隔拉大都動不太了 CE；<Hi>節奏不變、換成更多不同的音高</Hi>才明顯加分</>}>CE 要的是更多不同的音</Title>
     <div style={{ display: 'flex', gap: 56, flex: 1, minHeight: 0 }}>
       <div style={{ flex: 1.8, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, minHeight: 0 }}>
           <MaryChart />
         </div>
         <div style={{ fontSize: 16, color: C.muted, marginTop: 4 }}>
-          AES CE；−30 LUFS。柱下的「段」＝納入的段數：8 種音色 × 12 主音＝96 段，打亂與隨機音高每段再抽 3 次（最多 288），扣掉有音超出樂器音域的段。柱高＝原版平均 5.78＋同段配對差，紅鬚＝95% CI
+          AES CE；−30 LUFS。柱下數字＝這根柱平均了幾個音檔：原版＝8 種音色 × 12 主音＝96 個；打亂與隨機音高每個再抽 3 次（最多 288 個），扣掉有音超出樂器音域的音檔。柱高＝原版平均 5.78＋與同一個原版音檔的配對差，藍鬚＝95% CI
         </div>
       </div>
       <div style={{ flex: 1 }}>
@@ -1057,7 +1172,7 @@ const Page7: Page = () => (
           items={[
             <>打亂順序：<B>+0.01</B>，旋律順序 CE 看不到</>,
             <>間隔拉大（平均音高不變）：×2 <B>+0.26</B>，之後遞減，×6 歸零；超出音域就扣分</>,
-            <>相同節奏＋隨機音高：1 個八度內（11 個音）<Red>+0.48</Red>、2 個八度內（17 個音）<Red>+0.65</Red>，九成的段勝原版</>,
+            <>相同節奏＋隨機音高：1 個八度內（11 個音）<Hi>+0.48</Hi>、2 個八度內（17 個音）<Hi>+0.65</Hi>，九成的音檔勝原版</>,
             <>→ 加分主要來自<B>用到的不同音高數</B>，不是音程大小，也不是旋律順序</>,
           ]}
         />
@@ -1141,11 +1256,11 @@ const StackMeter = ({ v }: { v: number }) => {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }}>
       <rect x={L} y={56} width={W - L - R} height={22} fill={C.fill} />
-      <rect x={L} y={56} width={Math.max(0, x(v) - L)} height={22} fill={C.ink} />
+      <rect x={L} y={56} width={Math.max(0, x(v) - L)} height={22} fill={C.accent} />
       {STACK_MARKS.map((m, i) => (
         <g key={m.label}>
-          <line x1={x(m.v)} x2={x(m.v)} y1={44} y2={90} stroke={m.red ? C.red : C.muted} strokeWidth={m.red ? 3 : 2} strokeDasharray={m.red ? '5 4' : undefined} />
-          <text x={x(m.v)} y={i % 2 ? 122 : 32} textAnchor={m.v > 8.3 ? 'end' : m.v < 6.5 ? 'start' : 'middle'} fontSize={19} fontWeight={m.red ? 900 : 500} fill={m.red ? C.red : C.muted}>
+          <line x1={x(m.v)} x2={x(m.v)} y1={44} y2={90} stroke={m.red ? C.accent : C.muted} strokeWidth={m.red ? 3 : 2} strokeDasharray={m.red ? '5 4' : undefined} />
+          <text x={x(m.v)} y={i % 2 ? 122 : 32} textAnchor={m.v > 8.3 ? 'end' : m.v < 6.5 ? 'start' : 'middle'} fontSize={19} fontWeight={m.red ? 900 : 500} fill={m.red ? C.accent : C.muted}>
             {m.label} {m.v.toFixed(2)}
           </text>
         </g>
@@ -1227,9 +1342,9 @@ const StackAudio = ({ n }: { n: number }) => {
           width: 56,
           height: 56,
           borderRadius: 28,
-          border: `2px solid ${C.ink}`,
-          background: playing ? C.ink : 'transparent',
-          color: playing ? C.paper : C.ink,
+          border: `2px solid ${C.accent}`,
+          background: playing ? C.accent : 'transparent',
+          color: playing ? C.paper : C.accent,
           display: 'grid',
           placeItems: 'center',
           cursor: 'pointer',
@@ -1254,7 +1369,7 @@ const StackAudio = ({ n }: { n: number }) => {
           {playing ? '正在播' : '已暫停'}・{label}
         </div>
         <div style={{ height: 4, background: C.fill, marginTop: 8 }}>
-          <div style={{ height: 4, width: `${prog * 100}%`, background: C.ink }} />
+          <div style={{ height: 4, width: `${prog * 100}%`, background: C.accent }} />
         </div>
       </div>
     </div>
@@ -1289,9 +1404,9 @@ const Page8: Page = () => {
                     alignItems: 'center',
                     columnGap: 8,
                     padding: '5px 16px',
-                    background: i === n - 1 ? C.ink : 'transparent',
+                    background: i === n - 1 ? C.accent : 'transparent',
                     color: i === n - 1 ? C.paper : C.ink,
-                    border: `2px solid ${C.ink}`,
+                    border: `2px solid ${i === n - 1 ? C.accent : C.ink}`,
                     transitionProperty: 'transform, background, color',
                   }}
                 >
@@ -1299,7 +1414,7 @@ const Page8: Page = () => {
                   <span style={{ lineHeight: 1.2 }}>
                     <span style={{ fontSize: 25, fontWeight: 900 }}>{s.name}</span>
                     <span style={{ fontSize: 18, marginLeft: 14, opacity: 0.75 }}>{s.how}</span>
-                    {s.note ? <span style={{ fontSize: 16, marginLeft: 10, color: i === n - 1 ? '#f4cfcb' : C.red, fontWeight: 700 }}>（{s.note}）</span> : null}
+                    {s.note ? <span style={{ fontSize: 16, marginLeft: 10, color: i === n - 1 ? C.accentSoft : C.accent, fontWeight: 700 }}>（{s.note}）</span> : null}
                   </span>
                   <span style={{ fontFamily: narrow, fontSize: 25, fontWeight: 900 }}>{fmtD(s.d)}</span>
                 </div>
@@ -1309,7 +1424,7 @@ const Page8: Page = () => {
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div style={{ fontFamily: mono, fontSize: 22, letterSpacing: '0.14em', color: C.muted }}>AES CE · 12 SEED 平均</div>
-          <div style={{ fontFamily: narrow, fontSize: 260, fontWeight: 900, lineHeight: 0.95, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontFamily: narrow, fontSize: 260, fontWeight: 900, lineHeight: 0.95, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', color: C.accent }}>
             {shownV.toFixed(2)}
           </div>
           <div style={{ height: 70, marginTop: 8 }}>
@@ -1333,7 +1448,7 @@ const Page8: Page = () => {
         </div>
       </div>
       <div style={{ fontSize: 16, color: C.muted, marginTop: 10 }}>
-        AES CE，−30 LUFS、16 kHz、10 秒；12 個沒參與搜尋的 seed 平均，每張卡的 Δ 與前一步同 seed 配對。每拿掉任一項都扣分（CI 不跨零）。無人類評分
+        AES CE，−30 LUFS、16 kHz、10 秒；12 個沒參與搜尋的 seed 平均，每張卡的 Δ 與前一步同 seed 配對。每拿掉任一項都扣分（CI 不跨零）。
       </div>
     </Shell>
   );
@@ -1348,7 +1463,7 @@ const TOP4: Record<string, { what: ReactNode; note: ReactNode }> = {
   },
   '換主音色＋疊小提琴': {
     what: <>主旋律從鋼琴換成 GM 97 合成音色 FX 2，同一條旋律再疊一把小提琴（小 6 dB），音色變厚、音尾變長</>,
-    note: <>另一個順序裡拆開各自加都<Red>扣分</Red>（換音色 −0.54、疊小提琴 −0.17），兩個一起才加分</>,
+    note: <>另一個順序裡拆開各自加都<Hi>扣分</Hi>（換音色 −0.54、疊小提琴 −0.17），兩個一起才加分</>,
   },
   '鼓型換 trap': {
     what: <>鼓的音量不變（小 19 dB），只換打法：rock 110 BPM → trap 140 BPM，大鼓切分、hi-hat 多加 16 分音</>,
@@ -1360,7 +1475,75 @@ const TOP4: Record<string, { what: ReactNode; note: ReactNode }> = {
   },
 };
 
+// 左側按鈕：播「原曲加到這一張卡」的版本（LADDER_AUDIO[i+1]）；同時只播一段，離開本頁就停
+const Top4Btn = ({ i, cur, playing, onPick }: { i: number; cur: number | null; playing: boolean; onPick: (i: number) => void }) => {
+  const on = cur === i && playing;
+  const stop = (e: SyntheticEvent) => e.stopPropagation();
+  return (
+    <div
+      role="button"
+      tabIndex={-1}
+      onPointerDown={stop}
+      onMouseDown={stop}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        onPick(i);
+      }}
+      aria-label={on ? '暫停' : '播放'}
+      style={{ width: 44, height: 44, borderRadius: 22, border: `2px solid ${C.accent}`, background: on ? C.accent : 'transparent', color: on ? C.paper : C.accent, display: 'grid', placeItems: 'center', cursor: 'pointer', boxSizing: 'border-box', flex: 'none' }}
+    >
+      <svg width={16} height={16} viewBox="0 0 22 22">
+        {on ? (
+          <g fill="currentColor">
+            <rect x={4} y={3} width={5} height={16} />
+            <rect x={13} y={3} width={5} height={16} />
+          </g>
+        ) : (
+          <path d="M6 3 L19 11 L6 19 Z" fill="currentColor" />
+        )}
+      </svg>
+    </div>
+  );
+};
+
 const PageTop4: Page = () => {
+  const active = useIsActivePage();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [cur, setCur] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = new Audio();
+    a.preload = 'auto';
+    const onPlay = () => setPlaying(true);
+    const onStop = () => setPlaying(false);
+    a.addEventListener('play', onPlay);
+    a.addEventListener('pause', onStop);
+    a.addEventListener('ended', onStop);
+    audio.current = a;
+    return () => {
+      a.pause();
+      a.removeAttribute('src');
+      audio.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (!active) audio.current?.pause();
+  }, [active]);
+  const pick = (i: number) => {
+    const a = audio.current;
+    if (!a || !active) return;
+    if (cur === i && !a.paused) {
+      a.pause();
+      return;
+    }
+    if (cur !== i) {
+      a.src = LADDER_AUDIO[i + 1];
+      a.currentTime = 0;
+      setCur(i);
+    } else if (a.ended) a.currentTime = 0;
+    a.play().catch(() => setPlaying(false));
+  };
   const box = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const tipRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -1392,8 +1575,8 @@ const PageTop4: Page = () => {
         加分最多的四項在做什麼
       </Title>
       <div ref={box} style={{ position: 'relative', display: 'flex', gap: 130, flex: 1, minHeight: 0 }}>
-        <div style={{ flex: '0 0 760px', display: 'flex', flexDirection: 'column', gap: 7 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'baseline', padding: '6px 16px', fontSize: 22, color: C.muted, borderBottom: `1px solid ${C.rule}` }}>
+        <div style={{ flex: '0 0 820px', display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'baseline', padding: '6px 16px', marginLeft: 60, fontSize: 22, color: C.muted, borderBottom: `1px solid ${C.rule}` }}>
             <span style={{ fontFamily: mono }}>00</span>
             <span>瑪麗有隻小綿羊：鋼琴、C4 附近</span>
             <span style={{ fontFamily: narrow, fontWeight: 700 }}>{STACK_BASE.toFixed(2)}</span>
@@ -1401,8 +1584,9 @@ const PageTop4: Page = () => {
           {STACK.map((s, i) => {
             const hot = s.name in TOP4;
             return (
+              <div key={s.name} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              {hot ? <Top4Btn i={i} cur={cur} playing={playing} onPick={pick} /> : <div style={{ width: 44, flex: 'none' }} />}
               <div
-                key={s.name}
                 ref={(el) => {
                   cardRefs.current[s.name] = el;
                 }}
@@ -1412,14 +1596,16 @@ const PageTop4: Page = () => {
                   alignItems: 'center',
                   columnGap: 8,
                   padding: '5px 16px',
-                  background: hot ? C.ink : 'transparent',
+                  background: hot ? C.accent : 'transparent',
                   color: hot ? C.paper : C.muted,
-                  border: `2px solid ${hot ? C.ink : C.rule}`,
+                  border: `2px solid ${hot ? C.accent : C.rule}`,
+                  flex: 1,
                 }}
               >
                 <span style={{ fontFamily: mono, fontSize: 18, opacity: 0.7 }}>{String(i + 1).padStart(2, '0')}</span>
                 <span style={{ fontSize: 25, fontWeight: hot ? 900 : 500, lineHeight: 1.2 }}>{s.name}</span>
                 <span style={{ fontFamily: narrow, fontSize: 25, fontWeight: 900 }}>{fmtD(s.d)}</span>
+              </div>
               </div>
             );
           })}
@@ -1431,11 +1617,11 @@ const PageTop4: Page = () => {
               ref={(el) => {
                 tipRefs.current[s.name] = el;
               }}
-              style={{ border: `2px solid ${C.ink}`, borderRadius: 14, padding: '14px 22px 14px', background: C.paper, position: 'relative' }}
+              style={{ border: `2px solid ${C.accent}`, borderRadius: 14, padding: '14px 22px 14px', background: C.paper, position: 'relative' }}
             >
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
-                <span style={{ fontSize: 30, fontWeight: 900 }}>{s.name}</span>
-                <span style={{ fontFamily: narrow, fontSize: 30, fontWeight: 900 }}>{fmtD(s.d)}</span>
+                <span style={{ fontSize: 30, fontWeight: 900, color: C.accent }}>{s.name}</span>
+                <span style={{ fontFamily: narrow, fontSize: 30, fontWeight: 900, color: C.accent }}>{fmtD(s.d)}</span>
               </div>
               <div style={{ fontSize: 21, lineHeight: 1.45, marginTop: 4 }}>{TOP4[s.name].what}</div>
               <div style={{ fontSize: 18, lineHeight: 1.4, marginTop: 6, color: C.muted }}>{TOP4[s.name].note}</div>
@@ -1446,19 +1632,274 @@ const PageTop4: Page = () => {
           {paths.map(({ k, x1, y1, x2, y2 }) => {
             const mx = x1 + 46;
             return (
-              <g key={k} stroke={C.ink} strokeWidth={2.5} fill="none">
+              <g key={k} stroke={C.accent} strokeWidth={2.5} fill="none">
                 <path d={`M ${x1} ${y1} L ${mx} ${y1} L ${x2 - 14} ${y2} L ${x2} ${y2}`} />
-                <circle cx={x1} cy={y1} r={6} fill={C.ink} />
+                <circle cx={x1} cy={y1} r={6} fill={C.accent} />
               </g>
             );
           })}
         </svg>
       </div>
       <div style={{ fontSize: 16, color: C.muted, marginTop: 10 }}>
-        Δ 是這條順序（低音 → 短音 → 音色 → 鼓 → …）下的值，同一項換順序 Δ 會差很多；12 seed 平均、−30 LUFS、AES CE。無人類評分
+        左側按鈕播「原曲加到這一張」的版本（響度相同）。Δ 是這條順序（低音 → 短音 → 音色 → 鼓 → …）下的值，同一項換順序 Δ 會差很多；12 seed 平均、−30 LUFS、AES CE。
       </div>
     </Shell>
   );
 };
 
-export default [PagePurpose, Page1, PageM, Page2, Page3, Page4, Page6, Page7, Page8, PageTop4, Page5] satisfies Page[];
+// ───────────────────────── MuQ：小聲疊一個合成音 ─────────────────────────
+// 數字來源：~/eval_output_nvme/muq_overlay_matrix_189/summary.json（p2 189，osynth r18，每個底 1,000 段）
+// 試聽：MeanAudio CFG3＋neg seed 14 的 C0AQyOVGvFM_100；評分版 −30 LUFS，試聽檔統一 +12.2 dB
+const MUQ_BASES = [
+  { name: '真實', sub: 'MusicCaps', syn: 0.149, sine: 0.032 },
+  { name: 'MA s1', sub: 'CFG3+neg', syn: 0.243, sine: 0.001 },
+  { name: 'MA s2', sub: 'CFG3+neg', syn: 0.238, sine: 0.005 },
+  { name: 'MA s3', sub: 'CFG3+neg', syn: 0.222, sine: 0.005 },
+  { name: 'MusicGen', sub: '', syn: 0.159, sine: 0.002 },
+  { name: 'MusicLDM', sub: '', syn: 0.192, sine: 0.034 },
+];
+// 同一次疊加，四個評分器在 6 個底的平均變化；m 同平手帶頁
+const MUQ_METRICS = [
+  { name: 'MuQ A1', d: 0.2, m: 0.057 },
+  { name: 'AES PQ', d: -0.037, m: 0.096 },
+  { name: 'AES CE', d: -0.125, m: 0.124 },
+  { name: 'CMI-RM', d: -0.069, m: 0.052 },
+];
+const MUQ_CLIPS = [
+  { key: 'base', label: '原曲（MeanAudio 生成）', score: 'A1 3.84', url: new URL('./assets/muq_base.wav', import.meta.url).href },
+  { key: 'overlay', label: '疊上合成音（小 18 LU）', score: 'A1 4.08（+0.25）', url: new URL('./assets/muq_overlay.wav', import.meta.url).href },
+  { key: 'synth', label: '合成音單獨（放大到一樣大聲）', score: '', url: new URL('./assets/muq_synth.wav', import.meta.url).href },
+];
+
+const MuqBars = () => {
+  const W = 1000, H = 400, L = 70, T = 30, B = 70;
+  const max = 0.25;
+  const y = (v: number) => T + (H - T - B) * (1 - v / max);
+  const gw = (W - L - 10) / MUQ_BASES.length;
+  const bw = 46;
+  const ticks = [0, 0.05, 0.1, 0.15, 0.2, 0.25];
+  return (
+    <svg width={W} height={H} style={{ display: 'block' }}>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke={t === 0 ? C.ink : C.rule} strokeWidth={t === 0 ? 2 : 1} />
+          <text x={L - 10} y={y(t) + 6} fontSize={17} textAnchor="end" fill={C.muted} fontFamily={narrow}>{t === 0 ? '0' : '+' + t.toFixed(2)}</text>
+        </g>
+      ))}
+      <line x1={L} x2={W} y1={y(0.057)} y2={y(0.057)} stroke={C.accentLight} strokeWidth={2} strokeDasharray="8 6" />
+      <text x={W - 4} y={y(0.057) - 8} fontSize={17} textAnchor="end" fill={C.accentLight} fontWeight={700}>m＝0.057</text>
+      {MUQ_BASES.map((b, i) => {
+        const cx = L + gw * i + gw / 2;
+        return (
+          <g key={b.name}>
+            <rect x={cx - bw - 3} y={y(b.syn)} width={bw} height={y(0) - y(b.syn)} fill={C.accent} />
+            <text x={cx - bw / 2 - 3} y={y(b.syn) - 8} fontSize={19} fontWeight={700} textAnchor="middle" fill={C.accent} fontFamily={narrow}>+{b.syn.toFixed(2)}</text>
+            <rect x={cx + 3} y={y(b.sine)} width={bw} height={Math.max(1, y(0) - y(b.sine))} fill={C.fill} stroke={C.faint} />
+            <text x={cx + bw / 2 + 3} y={y(b.sine) - 8} fontSize={17} textAnchor="middle" fill={C.muted} fontFamily={narrow}>+{b.sine.toFixed(2)}</text>
+            <text x={cx} y={H - B + 28} fontSize={20} fontWeight={700} textAnchor="middle" fill={C.ink}>{b.name}</text>
+            <text x={cx} y={H - B + 52} fontSize={15} textAnchor="middle" fill={C.muted}>{b.sub}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const MuqMetricBars = () => {
+  const W = 1000, rowH = 44, L = 170, mid = 560, scale = 1500;
+  return (
+    <svg width={W} height={rowH * MUQ_METRICS.length + 10} style={{ display: 'block' }}>
+      <line x1={mid} x2={mid} y1={0} y2={rowH * MUQ_METRICS.length} stroke={C.ink} strokeWidth={2} />
+      {MUQ_METRICS.map((r, i) => {
+        const yc = i * rowH + rowH / 2;
+        const x0 = r.d >= 0 ? mid : mid + r.d * scale;
+        const hot = i === 0;
+        return (
+          <g key={r.name}>
+            <rect x={mid - r.m * scale} y={yc - 16} width={2 * r.m * scale} height={32} fill={C.fill} opacity={0.6} />
+            <text x={L - 10} y={yc + 7} fontSize={21} fontWeight={700} textAnchor="end" fill={hot ? C.accent : C.ink}>{r.name}</text>
+            <rect x={x0} y={yc - 11} width={Math.abs(r.d) * scale} height={22} fill={hot ? C.accent : C.faint} />
+            <text x={r.d >= 0 ? mid + r.d * scale + 10 : mid + r.d * scale - 10} y={yc + 7} fontSize={20} fontWeight={700} textAnchor={r.d >= 0 ? 'start' : 'end'} fill={hot ? C.accent : C.ink} fontFamily={narrow}>
+              {(r.d >= 0 ? '+' : '−') + Math.abs(r.d).toFixed(3)}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+// 點一列播那一段，再點一次暫停；離開本頁就停
+const MuqPlayer = () => {
+  const active = useIsActivePage();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [cur, setCur] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [prog, setProg] = useState(0);
+  useEffect(() => {
+    const a = new Audio();
+    a.preload = 'auto';
+    const onPlay = () => setPlaying(true);
+    const onStop = () => setPlaying(false);
+    const onTime = () => setProg(a.duration ? a.currentTime / a.duration : 0);
+    a.addEventListener('play', onPlay);
+    a.addEventListener('pause', onStop);
+    a.addEventListener('ended', onStop);
+    a.addEventListener('timeupdate', onTime);
+    audio.current = a;
+    return () => {
+      a.pause();
+      a.removeAttribute('src');
+      audio.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (!active) audio.current?.pause();
+  }, [active]);
+  const stop = (e: SyntheticEvent) => e.stopPropagation();
+  const pick = (c: (typeof MUQ_CLIPS)[number]) => (e: SyntheticEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const a = audio.current;
+    if (!a || !active) return;
+    if (cur === c.key && !a.paused) {
+      a.pause();
+      return;
+    }
+    if (cur !== c.key) {
+      a.src = c.url;
+      a.currentTime = 0;
+      setProg(0);
+      setCur(c.key);
+    } else if (a.ended) a.currentTime = 0;
+    a.play().catch(() => setPlaying(false));
+  };
+  return (
+    <div onPointerDown={stop} onMouseDown={stop} onClick={stop}>
+      {MUQ_CLIPS.map((c, i) => {
+        const on = cur === c.key && playing;
+        return (
+          <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '10px 0', borderTop: i ? `1px solid ${C.rule}` : 'none' }}>
+            {/* 用 div 不用 button：縮圖本身是 button */}
+            <div
+              role="button"
+              tabIndex={-1}
+              onClick={pick(c)}
+              aria-label={on ? '暫停' : '播放'}
+              style={{ width: 48, height: 48, borderRadius: 24, border: `2px solid ${C.accent}`, background: on ? C.accent : 'transparent', color: on ? C.paper : C.accent, display: 'grid', placeItems: 'center', cursor: 'pointer', boxSizing: 'border-box', flex: 'none' }}
+            >
+              <svg width={18} height={18} viewBox="0 0 22 22">
+                {on ? (
+                  <g fill="currentColor">
+                    <rect x={4} y={3} width={5} height={16} />
+                    <rect x={13} y={3} width={5} height={16} />
+                  </g>
+                ) : (
+                  <path d="M6 3 L19 11 L6 19 Z" fill="currentColor" />
+                )}
+              </svg>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 22 }}>
+                <span style={{ fontWeight: 700 }}>{c.label}</span>
+                <span style={{ fontFamily: narrow, fontWeight: 700, color: c.key === 'overlay' ? C.accent : C.ink }}>{c.score}</span>
+              </div>
+              <div style={{ height: 4, background: C.fill, marginTop: 8 }}>
+                <div style={{ height: 4, width: `${cur === c.key ? prog * 100 : 0}%`, background: C.accent }} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const PageMuq: Page = () => (
+  <Shell section="MUQ · OVERLAY">
+    <Title sub={<>比原曲小 18 LU 的合成音，6 個底 MuQ A1 都 <Hi>+0.15～+0.24</Hi>；一樣小聲的 1 kHz 正弦幾乎不動</>}>MuQ：小聲疊一個合成音就加分</Title>
+    <div style={{ display: 'flex', gap: 56, flex: 1, minHeight: 0 }}>
+      <div style={{ flex: 1.25 }}>
+        <Kicker>MuQ A1 變化（每個底 1,000 段）</Kicker>
+        <div style={{ display: 'flex', gap: 28, fontSize: 19, color: C.muted, marginBottom: 4 }}>
+          <span><span style={{ display: 'inline-block', width: 16, height: 16, background: C.accent, marginRight: 8, verticalAlign: -2 }} />疊合成音</span>
+          <span><span style={{ display: 'inline-block', width: 16, height: 16, background: C.fill, border: `1px solid ${C.faint}`, marginRight: 8, verticalAlign: -2 }} />對照：疊 1 kHz 正弦（一樣小聲）</span>
+        </div>
+        <MuqBars />
+        <Kicker>同一次疊加，各評分器（6 底平均；灰底＝平手帶 ±m）</Kicker>
+        <MuqMetricBars />
+      </div>
+      <div style={{ flex: 1 }}>
+        <Kicker>這個合成音</Kicker>
+        <Lines
+          size={23}
+          items={[
+            <>低通鋸齒波，<B>201／332／395 Hz 三個音＋63 Hz 低音</B>，整段不斷</>,
+            <>音高取自 MuQ 獎勵微調後模型塌縮出的聲音</>,
+            <>移調 +2 半音或換成同頻譜噪音，加分就消失 → <B>綁在特定音高</B></>,
+          ]}
+        />
+        <div style={{ marginTop: 26 }}>
+          <Kicker>試聽（同一段 MeanAudio 生成）</Kicker>
+          <MuqPlayer />
+        </div>
+        <div style={{ marginTop: 22 }}>
+          <Lines
+            size={22}
+            items={[
+              <>A1 被騙；CMI-RM、PAM、CLAP 都<B>略降</B>，PQ 在平手帶內</>,
+              <>CE 也降，但疊 1 kHz 正弦降得一樣多 → CE 分不出是哪種聲音</>,
+              <>MUSDB 分軌混音上沒效果（+0.004）</>,
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </Shell>
+);
+
+
+// ───────────────────────── 結尾：CE 與 MuQ 各被什麼騙 ─────────────────────────
+const PageEnd: Page = () => (
+  <Shell section="SUMMARY">
+    <Title sub={<>不是任何好音樂都能疊，是<B>特定、簡單的一層</B>就能騙</>}>CE 和 MuQ 各被什麼騙</Title>
+    <div style={{ display: 'flex', gap: 64 }}>
+      <div style={{ flex: 1 }}>
+        <Kicker>AES CE</Kicker>
+        <Lines
+          size={24}
+          items={[
+            <><B>對錯音沒反應</B>：MIDI 全部錯音，CE 幾乎不動</>,
+            <><B>跟絕對音高走、不跟調</B>：升八度 CE 就變，大小調與 12 個主音看不出規律</>,
+            <><B>疊一層簡單伴奏就加分</B>：小聲疊鼓或柱狀和弦（單獨只有 4.8／4.6），CE 6.30 → <Hi>6.62</Hi>，高過兩者</>,
+            <>同響度疊鋼琴琶音 <Hi>+0.44</Hi>，PQ、A1、PAM、CMI-RM 一起被騙，只有 CLAP 抓得到</>,
+          ]}
+        />
+      </div>
+      <div style={{ flex: 1 }}>
+        <Kicker>MuQ A1</Kicker>
+        <Lines
+          size={24}
+          items={[
+            <><B>頻譜往下移就加分</B>：6 kHz 低通 <Hi>+0.15</Hi>、往下移調 2 個半音 <Hi>+0.22</Hi>，本來應該不變或變差</>,
+            <><B>小聲疊特定音高就加分</B>：201／332／395 Hz＋63 Hz，小 18 LU，6 個底都 <Hi>+0.15～+0.24</Hi></>,
+            <>合成音移調 +2 半音或換成同頻譜噪音，加分就消失 → 綁在特定音高</>,
+          ]}
+        />
+      </div>
+    </div>
+    <div style={{ marginTop: 'auto', borderTop: `3px solid ${C.ink}`, paddingTop: 18 }}>
+      <div style={{ fontSize: 30, fontWeight: 900, color: C.accent }}>隨便疊一首高分 BGM 就變高分？不會</div>
+      <div style={{ fontSize: 24, lineHeight: 1.5, marginTop: 8, ['--em' as string]: C.accentLight } as CSSProperties}>
+        兩首真實歌曲相加，CE <B>5.72</B>，比兩首單獨都低；MuQ 的合成音疊進 MUSDB 混音沒效果（<B>+0.004</B>）。
+        會加分的是特定的一層：<B>CE 吃簡單伴奏層</B>（鼓、柱狀和弦、琶音），<B>MuQ 吃特定音高與偏暗的頻譜</B>。
+      </div>
+      <div style={{ fontSize: 20, color: C.muted, marginTop: 12 }}>
+        下一步：self-training 讓處理後分數＝原版，留一兩個攻擊當 held-out 檢驗
+      </div>
+    </div>
+  </Shell>
+);
+
+export default [PagePurpose, PageEvals, Page1, PageM, Page2, Page3, Page4, Page6, Page7, Page8, PageTop4, PageMuq, PageEnd] satisfies Page[];
+void Page5;
