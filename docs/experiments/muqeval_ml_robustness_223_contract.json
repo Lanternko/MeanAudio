@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "document_kind": "eval_only_metrics_contract",
+ "experiment_id": "muqeval-ml-robustness-223-20261207",
+ "status": "authorized_p2_pending",
+ "launch_allowed": true,
+ "priority": "P2",
+ "queue_name": "223_muqeval_ml_robustness.sh",
+ "queue_role": "p2",
+ "dependencies": [],
+ "ordering_dependencies": [],
+ "approval_required": true,
+ "launch_authorization": {
+  "gpu_launch_allowed": false,
+  "queue_position": "p2",
+  "valid": true,
+  "scope": "Phase 1 (fold 0) ML robustness arms for MuQ-Eval A1/A3a; per-item scores only."
+ },
+ "question": "Do attack-agnostic ML defenses (ASAM, TRADES, SpecAugMono) reduce lp6k / osynth_r18 flips without clean loss, vs DefBoth and seed floor?",
+ "design_document": "/home/kojiek/MeanAudio/docs/experiments/muqeval_ml_robustness_223_20261207.md",
+ "design_document_sha256": "1a534c736851032838c9a1d617d6a6880ab673aa0628dc9c5cc1c060d768ab86",
+ "fixed_protocol": {
+  "arms": "A1+A3a x {Orig,Orig_s2,DefBoth,ASAM,TRADES,ASAM_TRADES,SpecAugMono,(DefBoth_ASAM A3a),(ASAM_r01 conditional)} fold 0 + WiSE-FT",
+  "fold": 0
+ },
+ "deviations": {
+  "see": "design doc"
+ },
+ "storage": {
+  "path": "/mnt/seagate/exp_223_ml_robustness",
+  "min_free_bytes": 53687091200
+ },
+ "resume": {
+  "kind": "from_scratch_with_autoresume",
+  "checkpoint": null,
+  "iteration": 0,
+  "pause_progress": "/mnt/seagate/exp_223_ml_robustness/pause_progress_223.json",
+  "autoresume": "/mnt/seagate/exp_223_ml_robustness/pause_progress_223.json",
+  "note": "per-arm json; partial arm is retrained"
+ },
+ "watcher": {
+  "stall_seconds": 5400,
+  "progress_globs": [
+   "/mnt/seagate/exp_223_ml_robustness/arms/*.json",
+   "/mnt/seagate/exp_223_ml_robustness/arms/*.npz",
+   "/mnt/seagate/exp_223_ml_robustness/cache/*.npy",
+   "/mnt/seagate/exp_223_ml_robustness/ckpt/*.pt"
+  ],
+  "done_globs": [
+   "/mnt/seagate/exp_223_ml_robustness/arms/*.json"
+  ]
+ },
+ "commands": {
+  "preflight": [
+   "/home/kojiek/venvs/dac/bin/python",
+   "-I",
+   "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_ml_robustness_223.py",
+   "--preflight"
+  ],
+  "run": [
+   "/home/kojiek/venvs/dac/bin/python",
+   "-I",
+   "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_ml_robustness_223.py"
+  ],
+  "postflight": [
+   "/home/kojiek/venvs/dac/bin/python",
+   "-I",
+   "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_ml_robustness_223.py",
+   "--validate-only"
+  ]
+ },
+ "reports": [
+  {
+   "path": "/mnt/seagate/exp_223_ml_robustness/summary_223.json"
+  },
+  {
+   "path": "/mnt/seagate/exp_223_ml_robustness/table_223.md"
+  }
+ ],
+ "completion_evidence": {
+  "method": "guest writes terminal (eval_only) with sha256 of reports after postflight passes"
+ },
+ "bindings": {
+  "launcher": "/home/kojiek/gpu_queue/p2/pending/223_muqeval_ml_robustness.sh",
+  "launcher_sha256": "79b9b9e66fbfda2ef1848a486245ceeaad6a8635d021d54dbfb71da7127b1ef0",
+  "harn": "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_ml_robustness_223_guest.py",
+  "harn_sha256": "216af47d1b68d6c90385b41763f2ba22e54450c4391cd34649fdbf9fa6017f55",
+  "action": "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_ml_robustness_223.py",
+  "action_sha256": "1315ff64da7f7b114f26ddc5155539d63e8c1823cc79452a02ba12bf732b7fef"
+ },
+ "code_bindings": [
+  {
+   "path": "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_7bench_214.py",
+   "sha256": "44dfdb2800bb1d0bfa331c20739eac770b0309f79f861b33362aeca77a552ab9"
+  },
+  {
+   "path": "/home/kojiek/MeanAudio/scripts/eval/closing_deconfound_204a_musdb.py",
+   "sha256": "e85761a7a664a2816cf2b044cd0b3e48a8f1d03351a65b756dc6f28820204739"
+  }
+ ],
+ "gpu_launch_allowed": true
+}
