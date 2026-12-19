@@ -75,7 +75,7 @@ notify it, and preserve the next safe action.
   New canonical HARNs must check the resolved generation command against the
   [machine-readable protocol](docs/experiments/canonical_eval_cfg3_fidelity8_policy.json)
   at registration and immediately before GPU launch using
-  [the new HARN adapter](scripts/experiment_harness/canonical_generation.py)
+  [the new HARN adapter](scripts/experiment_harness/canonical_phase.py)
   and its [protocol guard](scripts/eval/check_canonical_eval.py). Never infer
   approval from a passing check, legacy CLI defaults or dual-cell wrappers.
 

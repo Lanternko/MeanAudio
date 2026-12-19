@@ -67,7 +67,7 @@ Root orchestration for paper baseline: `../run_phase8_bugfix_full.sh`（re-extra
 
 ### `eval/` — eval batch scripts
 
-新主評估依 [AGENTS.md](../AGENTS.md) 與[評估政策](../docs/experiments/evaluation_policy.md)，僅 CFG3 + fidelity8。新 HARN 透過[登錄與啟動介面](experiment_harness/canonical_generation.py)在登錄及 GPU 啟動前執行[命令檢查](eval/check_canonical_eval.py)，詳見[使用方式](../docs/experiments/README.md#new-canonical-generation-checks)。下列兩格與 MIR 腳本保留給原契約查詢，不授權額外評估或清理。
+新主評估依 [AGENTS.md](../AGENTS.md) 與[評估政策](../docs/experiments/evaluation_policy.md)，僅 CFG3 + fidelity8。新 HARN 透過[登錄與啟動介面](experiment_harness/canonical_phase.py)在登錄及 GPU 啟動前執行[命令檢查](eval/check_canonical_eval.py)，詳見[使用方式](../docs/experiments/README.md#new-canonical-generation-checks)。下列兩格與 MIR 腳本保留給原契約查詢，不授權額外評估或清理。
 
 **歷史兩格流程 `mc_mf25_eval.sh <exp> <ema.pth> (--no_q | --quality_level N)`**（2026-09-18 起）— MusicCaps 5521 / MF25 / seed 42 / NoMask，兩格 CFG0 + CFG3+neg（fidelity8），metrics 走 `eval_metrics.py`；有 REPORT 跳過、殘缺目錄整格重跑（eval.py 單一 RNG，補齊不具決定性）。生成與舊 CFG0 harness / `mc_mf25_cfg3neg_eval*.sh` 逐樣本一致。`train_pipeline.sh` 已改用它。
 

@@ -11,7 +11,7 @@
 | 接續研究、論文、197 投影片、223–225、264 | [目前交接](docs/CURRENT.md) | 按其中的連結核對原表與決策 |
 | 找舊實驗、反例、結論 | 在 [研究索引](docs/RESEARCH_INDEX.md) 搜尋編號或方法 | [歷史 Phase、更正及命名](docs/experiments/phase_status.md)、[歷史基準](docs/experiments/best_results.md) |
 | 修改模型、訓練或評估程式 | [模型筆記與 q 旗標](docs/MODEL_NOTES.md) | [目錄圖](STRUCTURE.md)、[腳本索引](scripts/README.md) |
-| 新主評估、公平比較 | [評估政策](docs/experiments/evaluation_policy.md) | [機讀協定](docs/experiments/canonical_eval_cfg3_fidelity8_policy.json)、[新 HARN 登錄與啟動防護](scripts/experiment_harness/canonical_generation.py) |
+| 新主評估、公平比較 | [評估政策](docs/experiments/evaluation_policy.md) | [機讀協定](docs/experiments/canonical_eval_cfg3_fidelity8_policy.json)、[新 HARN 登錄與啟動防護](scripts/experiment_harness/canonical_phase.py) |
 | 實驗登錄、啟動、恢復、停機、清理 | [實驗治理索引](docs/experiments/README.md) | 依共用規則讀通知、監控、語料等適用政策，核對契約、隊列、帳本與終態證據 |
 
 只取任務需要的段落。實驗狀態有矛盾時標 unknown，先核對，不重跑。健康輪詢只用本機確定性監控，禁止模型定時輪詢。短任務、tmux、GPU 空閒或歷史手動操作均不提供插隊或直接執行的授權。

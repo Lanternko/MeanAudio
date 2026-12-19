@@ -6,8 +6,10 @@ import subprocess
 from pathlib import Path
 
 if __package__:
+    from . import handoff_evidence as evidence
     from .experiment_index import check_index
 else:
+    import handoff_evidence as evidence
     from experiment_index import check_index
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +24,9 @@ CODE_PATH = re.compile(r"`((?:docs|research|scripts)/[\w./-]+\.(?:md|json|py|sh)
 def shared_files():
     paths = {ROOT / name for name in ENTRY}
     paths.update(ROOT / name for name in (
+        "scripts/experiment_harness/canonical_phase.py", "scripts/tests/test_canonical_phase.py",
+        "scripts/tests/selftest_experiment_harness_schemas.py", "scripts/validate_experiment_harness_documents.py",
+        "scripts/handoff_evidence.py", "docs/hold_223.json",
         "scripts/experiment_index.py", "docs/EXPERIMENT_INDEX.tsv",
         "scripts/tests/test_experiment_index.py", "scripts/experiment_harness/canonical_generation.py",
         "scripts/check_project_memory.py", "scripts/tests/test_canonical_eval_guard.py",
@@ -42,32 +47,53 @@ def shared_files():
 def handoff_errors(current, slides):
     """Check the decision at its point of use, not a keyword elsewhere."""
     errors = []
-    pages = re.findall(r"^const PageEnd: Page = .*?^\);", slides, re.M | re.S)
-    if len(pages) != 1:
-        errors.append("197: expected one PageEnd")
-    else:
-        lines = [line for line in pages[0].splitlines() if "錯音" in line]
-        if len(lines) != 1 or not re.search(
-            r"錯音只微降、不到平手帶</B>：MIDI 全部錯音，CE 只降\s*<Hi>0\.07</Hi>", lines[0]
-        ):
-            errors.append("197: PageEnd must report the small CE drop within the tie band")
-
     sections = re.split(r"^## ", current, flags=re.M)
-    for key, heading, required, conflict in (
-        ("197", "論文與簡報", ("combined 列，CE −0.073，微降且在平手帶內",), r"錯音全盲"),
-        ("223", "223–225 跨主機證據", (
-            "**223 終態 unknown，禁止據此重跑或接續。**",
-            "先唯讀核對", "缺證據就維持 unknown", "不憑排隊日期、日誌或檔案存在重啟",
-        ), r"(立即|直接|可以|允許|應該|自動)(重跑|重啟|恢復|接續)"),
-        ("264", "264 的結論與限制", (
+
+    def section(heading):
+        matches = [part for part in sections if part.startswith(heading + "\n")]
+        return matches[0][len(heading):].strip() if len(matches) == 1 else ""
+
+    try:
+        delta, display = evidence.ce_197(evidence.TABLE.read_text())
+        raw = f"{delta:.3f}".replace("-", "−")
+        paper = section("論文與簡報")
+        line = [s for s in paper.splitlines() if s.startswith("- **197 MIDI")]
+        if (len(line) != 1 or f"combined 列，CE {raw}，微降且在平手帶內" not in line[0]
+                or f"顯示為下降 {display}。" not in line[0] or "錯音全盲" in paper):
+            errors.append("197: combined CE value or rounded display differs from table 2")
+        pages = re.findall(r"^const PageEnd: Page = .*?^\);", slides, re.M | re.S)
+        lines = [s for page in pages for s in page.splitlines() if "錯音" in s]
+        expected = f"錯音只微降、不到平手帶</B>：MIDI 全部錯音，CE 只降 <Hi>{display}</Hi>"
+        if len(pages) != 1 or len(lines) != 1 or expected not in lines[0]:
+            errors.append("197: PageEnd differs from table 2")
+    except (OSError, ValueError, KeyError, ArithmeticError) as exc:
+        errors.append(f"197: {exc}")
+
+    try:
+        # Compare the entire operational block. A list of forbidden verbs cannot
+        # cover paraphrases or catch a contradictory sentence after a valid one.
+        block, marker, _ = section("223–225 跨主機證據").partition("\n\n| 後續研究 |")
+        expected = evidence.hold_paragraphs()
+        outside = current.replace(expected, "", 1).replace("## 223–225 跨主機證據", "", 1)
+        if (not marker or block != expected
+                or re.search(r"(?<![.0-9])223(?![0-9])", outside)):
+            errors.append("223: handoff conflicts with the evidence-only hold")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        errors.append(f"223: {exc}")
+
+    try:
+        comparison = evidence.comparison_264(evidence.REPORT.read_text())
+        results = section("264 的結論與限制")
+        required = (
+            "Base_ME4 相對 E_only 在 fresh 區塊的 " + comparison.claim() + "四項簡化門檻通過。",
             "Part D 已有結果，CMI-RM 的 P1、P2 均未過",
             "僅改 head 不支持跨模型泛化。", "零樣本人類對齊上升屬探索結果",
-        ), r"(?<!不)支持跨模型泛化|Part D (尚未|未跑)"),
-    ):
-        matches = [part for part in sections if part.startswith(heading + "\n")]
-        if (len(matches) != 1 or any(item not in matches[0] for item in required)
-                or re.search(conflict, matches[0])):
-            errors.append(f"{key}: missing or contradictory handoff decision in {heading}")
+        )
+        if (any(results.count(item) != 1 for item in required)
+                or re.search(r"(?<!不)支持跨模型泛化|Part D (尚未|未跑)", results)):
+            errors.append("264: paired estimate, CI, flip rates or transfer conclusion differs")
+    except (OSError, ValueError, KeyError, ArithmeticError) as exc:
+        errors.append(f"264: {exc}")
     return errors
 
 

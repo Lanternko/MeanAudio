@@ -1,0 +1,9 @@
+{
+  "experiment_id": "muqeval-ml-robustness-223-20261207",
+  "state": "unknown",
+  "permitted": ["inspect_evidence"],
+  "blocked": ["register", "launch", "restart", "resume"],
+  "review_requires": [
+    "移機授權", "對應 run ID", "實際契約", "postflight", "報告雜湊", "終態及通知收據"
+  ]
+}

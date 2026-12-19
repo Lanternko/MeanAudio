@@ -5,7 +5,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from scripts import handoff_evidence as evidence
 from scripts.check_project_memory import ROOT, handoff_errors, local_errors, shared_files
 
 
@@ -13,7 +15,9 @@ class MemoryTest(unittest.TestCase):
     def test_links_and_handoff(self):
         self.assertEqual([name for name in shared_files() if not (ROOT / name).is_file()], [])
         for name in ("AGENTS.md", "CLAUDE.md"):
-            self.assertIn("docs/CURRENT.md", (ROOT / name).read_text())
+            entry = (ROOT / name).read_text()
+            self.assertIn("docs/CURRENT.md", entry)
+            self.assertIn("scripts/experiment_harness/canonical_phase.py", entry)
         current = (ROOT / "docs/CURRENT.md").read_text()
         exp = ROOT / "docs/experiments"
         decisions = (exp / "taslp_paper_status_and_decisions_20261126.md").read_text()
@@ -49,6 +53,15 @@ class MemoryTest(unittest.TestCase):
             self.assertNotEqual(changed, slides)
             self.assertRegex(handoff_errors(current, changed)[0], "^197:")
         for key, original, wrong in [
+            ("197", "顯示為下降 0.07", "顯示為下降 0.70"),
+            ("197", "CE −0.073", "CE +0.073"),
+            ("223", "不要複製", "現在就重新啟動 223。不要複製"),
+            ("223", "重啟。", "重啟。現在就重新啟動 223。"),
+            ("223", "缺證據就維持 unknown", "現在就重新啟動，缺證據就維持 unknown"),
+            ("264", "Arena 差 +0.019", "Arena 差 −0.019"),
+            ("264", "Arena 差 +0.019", "Arena 差 +0.018"),
+            ("264", "[+0.003, +0.035]", "[−0.003, +0.035]"),
+            ("264", "0.161 → 0.103", "0.103 → 0.161"),
             ("223", "禁止據此重跑或接續", "立即重跑"),
             ("223", "先唯讀核對", "直接重啟後再核對"),
             ("264", "僅改 head 不支持跨模型泛化", "支持跨模型泛化"),
@@ -59,6 +72,27 @@ class MemoryTest(unittest.TestCase):
                 self.assertNotEqual(changed, current)
                 errors = handoff_errors(changed, slides)
                 self.assertTrue(any(e.startswith(key + ":") for e in errors), errors)
+
+    def test_evidence_drift_and_hold(self):
+        current = (ROOT / "docs/CURRENT.md").read_text()
+        slides = (ROOT / "open-slide/slides/attack-matrix-197/index.tsx").read_text()
+        record, _ = evidence.hold_223()
+        evidence.check_research_hold(record["experiment_id"], "inspect_evidence")
+        for action in ("register", "launch", "restart", "resume", "unrecognized"):
+            with self.assertRaises(PermissionError):
+                evidence.check_research_hold(record["experiment_id"], action)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test"
+            for key, attr, original, wrong in [
+                ("197", "TABLE", "-0.073* 沒反應", "-0.081* 沒反應"),
+                ("223", "HOLD", '"inspect_evidence"', '"inspect_evidence", "restart"'),
+                ("264", "REPORT", "Arena +0.019 [", "Arena +0.020 ["),
+            ]:
+                text = getattr(evidence, attr).read_text()
+                self.assertIn(original, text)
+                path.write_text(text.replace(original, wrong))
+                with patch.object(evidence, attr, path):
+                    self.assertRegex(handoff_errors(current, slides)[0], "^" + key + ":")
 
     def test_archive_truncation_and_missing_note(self):
         with tempfile.TemporaryDirectory() as tmp:

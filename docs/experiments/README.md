@@ -377,6 +377,21 @@ metadata, not arbitrary content changes or the live fleet.
 - Archive or move files only after updating all inbound references and verifying
   that no active contract, script, ledger, or report depends on the old path.
 
+## Handoff evidence
+
+The [handoff checker](../../scripts/check_project_memory.py) derives the 197
+display value from the combined CE row using decimal rounding. For 264 it
+reads the paired fresh Arena estimate and interval directly. Subtracting the
+rounded arm means would give the wrong estimate. The two lp6k rates come
+from the corresponding fresh rows.
+
+The [223 hold](../hold_223.json) permits evidence inspection only. The
+[reader](../../scripts/handoff_evidence.py) checks the original design hash
+and renders the two operational paragraphs in CURRENT.md. Keep them together
+above the follow-up table. A new instruction requires evidence review and a
+coordinated change to the record, reader and tests. A memory edit can never
+grant runtime authority.
+
 ## New canonical generation checks
 
 For newly registered primary and fair comparisons, use the
@@ -404,21 +419,30 @@ Python interpreter as the HARN and a dedicated owned 0700 root. Both targets
 must be fresh beneath it. Existing artifacts require the contract's separate
 resume or completion checks. This adapter never deletes or resumes outputs.
 
-1. Validate the HARN bundle and bind the adapter and policy in the runtime
-   manifest. Call `register_generation(contract_path, manifest_path, action_id)`.
-   Persist the returned digest with the approved registration. It binds the
-   raw documents, policy, experiment, run and action. Never recompute a
-   replacement registration to clear drift.
-2. With the resource lease held, call
-   `launch_generation(contract_path, manifest_path, action_id, resolved_argv, registered_digest=stored_digest, authorize=verify_live_gates)`.
-   The controller callback must authenticate this exact digest against the
-   approval record and check identity, locks, storage, notification delivery,
-   preflight and ledger eligibility. Only literal True permits the final
-   checks. The adapter re-reads both documents, rechecks the command and
-   input hashes, checks targets, and spawns the verified argv without a shell.
-3. On rejection the controller persists and notifies HOLD under the existing
-   policy. Never fall back to another launcher. Supervise the returned child
-   under the same lease and apply the registered postflight and terminal gates.
+Use [CanonicalPhase](../../scripts/experiment_harness/canonical_phase.py) for
+the first generation action of a new canonical HARN. Supply paths to the
+contract, preflight, ledger, queue and manifest, plus the action ID. Bind the
+phase code and policy in the runtime manifest. The first phase inputs must
+include the generation manifest, checkpoint and TSV with their SHA-256 values.
+Declare both output and report paths in the phase.
 
-This adapter is for new canonical HARNs. Existing registrations and explicitly
-approved secondary protocols keep their pinned code and original rules.
+1. Call `phase.register()` with a ready entry and a ledger containing
+   contract registration followed by passed preflight. Persist the returned
+   digest for independent controller approval. Never replace it on drift.
+2. Under the controller lease, transition to active and record resource
+   acquisition. The GPU resource ID must match the command's visible device.
+   Call `phase.launch(registered_digest=stored_digest, authorize=verify_live_gates)`.
+   The controller callback must authenticate the registered digest and check
+   process identity, locks, capacity, runtime provenance, notification delivery
+   and current eligibility. Only literal True permits the final checks.
+3. On rejection persist and notify HOLD through the controller. Never fall
+   back to another launcher. Supervise the returned child, apply postflight and
+   deliver terminal events under the original contract. Existing registrations
+   and approved secondary protocols keep their pinned code and rules.
+
+Run `python -B -m unittest scripts.tests.test_canonical_phase` with the project's
+jsonschema dependency. This [offline test](../../scripts/tests/test_canonical_phase.py)
+uses a temporary four-document bundle, synthetic inputs and an isolated CPU
+script in place of eval.py. It starts a real child and checks its arguments,
+working directory, exit and receipt. Approval and resource records are test
+fixtures. It neither contacts the scheduler nor validates GPU inference.
