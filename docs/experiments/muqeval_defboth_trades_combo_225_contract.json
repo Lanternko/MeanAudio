@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "document_kind": "eval_only_metrics_contract",
+ "experiment_id": "muqeval-defboth-trades-combo-225-20261209",
+ "status": "authorized_gq_level2",
+ "host": "gpu5090-3",
+ "design_document": "/home/kojiek/MeanAudio/docs/experiments/muqeval_defboth_trades_combo_225_20261209.md",
+ "fixed_protocol": {
+  "fold": 0,
+  "train_dataset": "BAAI/MusicEval (fold 0, clean + DefBoth DEG)",
+  "deg_conds": [
+   "lp6k",
+   "lp4k",
+   "specnoise_r18",
+   "pink_r18"
+  ],
+  "new_train_arms": [
+   "A1_DefBoth_TRADES_e02",
+   "A1_DefBoth_TRADES_e05",
+   "A3a_DefBoth_TRADES_e01",
+   "A3a_DefBoth_TRADES_e02"
+  ],
+  "existing_223_ckpt_dir": "/home/kojiek/work/eval_223/ckpt",
+  "existing_224_ckpt_dir": "/home/kojiek/work/eval_224/ckpt",
+  "benchmarks_6": [
+   "arena",
+   "songeval",
+   "musicprefs",
+   "aime",
+   "odaq",
+   "mc522"
+  ],
+  "ood_signal_pack": "/home/kojiek/work/eval_218/ood_signal_24k.npz",
+  "ood_midi_pack": "/home/kojiek/work/eval_218/ood_midi_24k.npz"
+ },
+ "output_root": "/home/kojiek/work/eval_225",
+ "reports": [
+  {
+   "path": "/home/kojiek/work/eval_225/summary_225.json"
+  },
+  {
+   "path": "/home/kojiek/work/eval_225/table_225.md"
+  }
+ ],
+ "action": "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_defboth_trades_combo_225.py"
+}

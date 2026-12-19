@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "document_kind": "eval_only_metrics_contract",
+ "experiment_id": "muqeval-trades-l2-fulleval-224-20261208",
+ "status": "authorized_gq_level2",
+ "host": "gpu5090-3",
+ "design_document": "/home/kojiek/MeanAudio/docs/experiments/muqeval_trades_l2_fulleval_224_20261208.md",
+ "fixed_protocol": {
+  "fold": 0,
+  "train_dataset": "BAAI/MusicEval (fold 0 clean only)",
+  "new_train_arms": [
+   "A1_L2_wd0p1",
+   "A1_L2_wd1p0",
+   "A1_L2_wd5p0",
+   "A1_TRADES_e01",
+   "A1_TRADES_e02",
+   "A3a_TRADES_e01",
+   "A3a_TRADES_e02"
+  ],
+  "existing_223_ckpt_dir": "/home/kojiek/work/eval_223/ckpt",
+  "benchmarks_6": [
+   "arena",
+   "songeval",
+   "musicprefs",
+   "aime",
+   "odaq",
+   "mc522"
+  ],
+  "ood_signal_pack": "/home/kojiek/work/eval_218/ood_signal_24k.npz",
+  "ood_midi_pack": "/home/kojiek/work/eval_218/ood_midi_24k.npz"
+ },
+ "output_root": "/home/kojiek/work/eval_224",
+ "reports": [
+  {
+   "path": "/home/kojiek/work/eval_224/summary_224.json"
+  },
+  {
+   "path": "/home/kojiek/work/eval_224/table_224.md"
+  }
+ ],
+ "action": "/home/kojiek/MeanAudio/scripts/eval/run_muqeval_trades_l2_fulleval_224.py"
+}
