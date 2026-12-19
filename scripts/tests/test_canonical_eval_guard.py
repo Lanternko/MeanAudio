@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,3 +68,113 @@ class CanonicalGuardTest(unittest.TestCase):
             guard.check_command(self.manifest, self.argv)
         with self.assertRaises(ValueError):
             json.loads('{"argv": [], "argv": []}', object_pairs_hook=guard.unique_keys)
+
+    def prepare_harn(self):
+        self.root = self.tsv.parent
+        self.root.chmod(0o700)
+        self.checkpoint = self.root / "checkpoint"
+        self.checkpoint.write_bytes(b"test weights")
+        self.out = self.root / self.manifest["label"] / "audio"
+        self.argv[0] = sys.executable
+        self.argv[self.argv.index("--model_path") + 1] = str(self.checkpoint)
+        self.argv[self.argv.index("--output") + 1] = str(self.out)
+        self.manifest.update(
+            runtime_root=str(self.root), output=str(self.out),
+            report=str(self.out.parent / "report.json"), checkpoint=str(self.checkpoint),
+            checkpoint_sha256=hashlib.sha256(self.checkpoint.read_bytes()).hexdigest(),
+            argv=self.argv,
+        )
+        self.command = dict(action_id="generate", argv=self.argv,
+                            working_directory=str(guard.ROOT), environment={"CUDA_VISIBLE_DEVICES": "0"})
+        self.contract = dict(schema_bundle_id="harn-schema-v1", experiment_id="test",
+                             run_id="offline", commands=[self.command])
+        self.args = (self.root / "contract.json", self.root / "manifest.json", "generate")
+        self.write_harn()
+
+    def write_harn(self):
+        self.args[0].write_text(json.dumps(self.contract))
+        self.args[1].write_text(json.dumps(self.manifest))
+
+    @patch("scripts.experiment_harness.canonical_generation.subprocess.Popen")
+    def test_new_harn_rechecks_before_spawn(self, spawn):
+        from scripts.experiment_harness import canonical_generation as harn
+
+        self.prepare_harn()
+        digest = harn.register_generation(*self.args)
+        def launch(argv, authorize):
+            return harn.launch_generation(*self.args, argv, registered_digest=digest,
+                                          authorize=authorize)
+
+        for denied in (False, None, "approved"):
+            with self.assertRaises(PermissionError):
+                launch(self.argv, lambda _: denied)
+        def approve(observed):
+            return observed == digest
+
+        with self.assertRaises(ValueError):
+            launch(self.argv + ["--cfg_strength", "0"], approve)
+        self.root.chmod(0o755)
+        with self.assertRaises(ValueError):
+            launch(self.argv, approve)
+        self.root.chmod(0o700)
+        self.out.mkdir(parents=True)
+        with self.assertRaises(ValueError):
+            launch(self.argv, approve)
+        self.out.rmdir()
+        report = Path(self.manifest["report"])
+        report.touch()
+        with self.assertRaises(ValueError):
+            launch(self.argv, approve)
+        report.unlink()
+        self.out.symlink_to(self.root / "missing", target_is_directory=True)
+        with self.assertRaises(ValueError):
+            launch(self.argv, approve)
+        self.out.unlink()
+        for path in (self.tsv, self.checkpoint):
+            original = path.read_bytes()
+            path.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                launch(self.argv, approve)
+            path.write_bytes(original)
+
+        def change_during_authorization(_):
+            self.args[1].write_text(json.dumps(self.manifest, indent=2))
+            return True
+        with self.assertRaises(ValueError):
+            launch(self.argv, change_during_authorization)
+        with self.assertRaises(ValueError):
+            launch(self.argv, approve)
+        self.write_harn()
+        spawn.assert_not_called()
+        launch(self.argv, approve)
+        spawn.assert_called_once_with(tuple(self.argv), cwd=str(guard.ROOT),
+                                      env={"CUDA_VISIBLE_DEVICES": "0"},
+                                      shell=False, start_new_session=True)
+
+    @patch("scripts.experiment_harness.canonical_generation.subprocess.Popen")
+    def test_harn_rejects_invalid_registration(self, spawn):
+        from scripts.experiment_harness import canonical_generation as harn
+
+        self.prepare_harn()
+        for flag, value in [("--cfg_strength", "0"), ("--cfg_strength", "4.5"),
+                            ("--negative_prompt", "noisy"), ("--seed", "0")]:
+            pos = self.argv.index(flag) + 1
+            original = self.argv[pos]
+            self.argv[pos] = value
+            self.write_harn()
+            with self.subTest(flag=flag, value=value), self.assertRaises(ValueError):
+                harn.register_generation(*self.args)
+            self.argv[pos] = original
+        # An independently supplied digest cannot waive the launch-time guard.
+        self.argv[self.argv.index("--cfg_strength") + 1] = "0"
+        self.write_harn()
+        digest, _, _ = harn._load(*self.args)
+        with self.assertRaisesRegex(ValueError, "cfg_strength"):
+            harn.launch_generation(*self.args, self.argv, registered_digest=digest,
+                                   authorize=lambda observed: observed == digest)
+        self.argv[self.argv.index("--cfg_strength") + 1] = "3"
+        self.command["argv"] = self.argv + ["--debug"]
+        self.write_harn()
+        with self.assertRaises(ValueError):
+            harn.register_generation(*self.args)
+        spawn.assert_not_called()

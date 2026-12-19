@@ -26,4 +26,4 @@
 | 224 小尺度 Embed-TRADES 與 L2 | [設計](experiments/muqeval_trades_l2_fulleval_224_20261208.md) · [契約](experiments/muqeval_trades_l2_fulleval_224_contract.json) | [表](experiments/results/muqeval_trades_l2_fulleval_224_table.md) · [摘要](experiments/results/muqeval_trades_l2_fulleval_224_summary.json) |
 | 225 DefBoth × Embed-TRADES | [設計](experiments/muqeval_defboth_trades_combo_225_20261209.md) · [契約](experiments/muqeval_defboth_trades_combo_225_contract.json) | [表](experiments/results/table_225.md) · [摘要](experiments/results/summary_225.json) |
 
-其他研究按編號搜尋[研究索引](RESEARCH_INDEX.md)。歷史命名、快取失效與更正見 [Phase 表](experiments/phase_status.md)。跨主機交接前執行 `python scripts/check_project_memory.py --head` 確認版本庫與此頁依據一致。不要複製本機記憶、GPU 輸出或憑證。
+查舊稱與失效判讀見[更正表](CORRECTIONS.md)。查契約、設計、結果或取代關係可按 ID 或檔名搜尋[版本庫文件索引](EXPERIMENT_INDEX.tsv)。其他研究按編號搜尋[研究索引](RESEARCH_INDEX.md)。歷史命名、快取失效與更正見 [Phase 表](experiments/phase_status.md)。跨主機交接前執行 `python scripts/check_project_memory.py --head` 確認版本庫與此頁依據一致。不要複製本機記憶、GPU 輸出或憑證。

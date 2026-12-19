@@ -5,6 +5,10 @@ results, and historical operational material. This registry is the navigation
 entry point for those documents. It is not itself an experiment contract and
 does not authorize a launch, resume, stop, repair, or cleanup action.
 
+For research handoff, check [current decisions](../CURRENT.md) and the
+[corrections for 196, 197, 223, 264, ISMIR and CFG0](../CORRECTIONS.md).
+The [source inventory](../EXPERIMENT_INDEX.tsv) is searchable by ID or path.
+
 ## Authority and precedence
 
 Repository-wide experiment governance starts in `../../AGENTS.md`. The
@@ -337,6 +341,28 @@ implemented. Building the machine document catalog and the fleet-view command
 are separate future slices; neither is silently approximated from the legacy
 files listed here.
 
+## Reverse lookup and coverage
+
+The [inventory generator](../../scripts/experiment_index.py) enumerates every
+Git-tracked path under docs/experiments, including nested HARN evidence,
+archived documents, results, schemas and supporting files. The source path
+is the stable key when an ID is absent. JSON top-level experiment IDs, run
+IDs and recorded status are copied as historical metadata only. A dash means
+no value is recorded in that field. No number is guessed from a filename.
+Contract design and result references and explicit supersedes.contract edges
+are relative to docs/experiments. Known repository result copies are mapped
+separately from live report paths. Correction keys refer to headings in
+[CORRECTIONS.md](../CORRECTIONS.md). These rows cannot establish completion.
+
+Stage only approved new sources, then run
+`python scripts/experiment_index.py --write` and review the TSV diff.
+Run `python scripts/check_project_memory.py` to detect stale or missing rows,
+broken relationships and changed handoff decisions. Untracked files are
+counted separately and never silently published. In a clean checkout run
+`python scripts/check_project_memory.py --head --strict-sources` to reject
+untracked, non-ignored experiment files too. The inventory covers document
+metadata, not arbitrary content changes or the live fleet.
+
 ## Maintenance rules
 
 - Add every new experiment document to this registry in the same change.
@@ -370,8 +396,29 @@ The reference TSV digest is pinned to the same 5,521-row MusicCaps file as
 114. Other datasets or encodings require provenance review.
 
 Run `python scripts/eval/check_canonical_eval.py MANIFEST.json` for an offline
-check. In the HARN, call `check_command(manifest, resolved_argv)` on the
-authenticated manifest and launch only the returned tuple, without shell
-expansion, after all other gates pass. A rejection must stop the launch.
-The check does not grant approval, verify the checkpoint or replace storage,
-notification, ownership, completion or metrics gates. It never starts a job.
+protocol check only. For new canonical generation actions use the
+[HARN adapter](../../scripts/experiment_harness/canonical_generation.py)
+from the owning controller. The generation manifest also binds
+`checkpoint_sha256`, `runtime_root` and a labeled `report` path. Use the same
+Python interpreter as the HARN and a dedicated owned 0700 root. Both targets
+must be fresh beneath it. Existing artifacts require the contract's separate
+resume or completion checks. This adapter never deletes or resumes outputs.
+
+1. Validate the HARN bundle and bind the adapter and policy in the runtime
+   manifest. Call `register_generation(contract_path, manifest_path, action_id)`.
+   Persist the returned digest with the approved registration. It binds the
+   raw documents, policy, experiment, run and action. Never recompute a
+   replacement registration to clear drift.
+2. With the resource lease held, call
+   `launch_generation(contract_path, manifest_path, action_id, resolved_argv, registered_digest=stored_digest, authorize=verify_live_gates)`.
+   The controller callback must authenticate this exact digest against the
+   approval record and check identity, locks, storage, notification delivery,
+   preflight and ledger eligibility. Only literal True permits the final
+   checks. The adapter re-reads both documents, rechecks the command and
+   input hashes, checks targets, and spawns the verified argv without a shell.
+3. On rejection the controller persists and notifies HOLD under the existing
+   policy. Never fall back to another launcher. Supervise the returned child
+   under the same lease and apply the registered postflight and terminal gates.
+
+This adapter is for new canonical HARNs. Existing registrations and explicitly
+approved secondary protocols keep their pinned code and original rules.

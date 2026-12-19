@@ -6,7 +6,9 @@ from this repository.
 ## Task routing
 
 For research handoff, paper decisions, slides and recent experiment evidence,
-start with [docs/CURRENT.md](docs/CURRENT.md). Search the historical
+start with [docs/CURRENT.md](docs/CURRENT.md). Resolve stale claims through
+[corrections](docs/CORRECTIONS.md) and look up source IDs in the
+[generated inventory](docs/EXPERIMENT_INDEX.tsv). Search the historical
 [research index](docs/RESEARCH_INDEX.md) by ID only as needed. For model and
 conditioning details see [model notes](docs/MODEL_NOTES.md). For governance
 and evidence precedence see the [experiment registry](docs/experiments/README.md).
@@ -73,7 +75,8 @@ notify it, and preserve the next safe action.
   New canonical HARNs must check the resolved generation command against the
   [machine-readable protocol](docs/experiments/canonical_eval_cfg3_fidelity8_policy.json)
   at registration and immediately before GPU launch using
-  [the protocol guard](scripts/eval/check_canonical_eval.py). Never infer
+  [the new HARN adapter](scripts/experiment_harness/canonical_generation.py)
+  and its [protocol guard](scripts/eval/check_canonical_eval.py). Never infer
   approval from a passing check, legacy CLI defaults or dual-cell wrappers.
 
 ## Harness and continuous queue

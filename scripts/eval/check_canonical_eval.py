@@ -16,13 +16,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "docs/experiments/canonical_eval_cfg3_fidelity8_policy.json"
+POLICY_SHA256 = "4fd9a1cddbe391efc1643446a0bfc67f2d12f66a26096f252319a93e2a329c5a"
 # Existing 5,521-ID MusicCaps id/caption TSV, also pinned by 114.
 MUSICCAPS_SHA256 = "de567b13c39b6e7f7b3666f257817322ea119bcdece82fb5e8700b4a7470e51f"
 
 
 def check_command(manifest, argv):
     """Validate the generation subset of a contract and its concrete eval.py argv."""
-    policy = json.loads(POLICY.read_text())
+    raw = POLICY.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != POLICY_SHA256:
+        raise ValueError("canonical policy changed without a reviewed guard update")
+    policy = json.loads(raw, object_pairs_hook=unique_keys)
     protocol = policy["protocol"]
     if manifest["protocol_id"] != policy["protocol_id"] or (
         json.dumps(manifest["protocol"], sort_keys=True) != json.dumps(protocol, sort_keys=True)
@@ -31,7 +35,7 @@ def check_command(manifest, argv):
     label = manifest["label"]
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", label) or not re.search(
         r"(?:^|_)cfg3_fidelity8(?:_|$)", label
-    ) or len(re.findall(r"(?:^|_)cfg[0-9]", label.lower())) != 1:
+    ) or len(re.findall(r"cfg[0-9]", label.lower())) != 1:
         raise ValueError("label must encode cfg3_fidelity8")
     if not isinstance(argv, (list, tuple)) or not all(isinstance(x, str) for x in argv):
         raise ValueError("expected argv array of strings")
