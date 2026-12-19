@@ -5,6 +5,10 @@ results, and historical operational material. This registry is the navigation
 entry point for those documents. It is not itself an experiment contract and
 does not authorize a launch, resume, stop, repair, or cleanup action.
 
+For research handoff, check [current decisions](../CURRENT.md) and the
+[corrections for 196, 197, 223, 264, ISMIR and CFG0](../CORRECTIONS.md).
+The [source inventory](../EXPERIMENT_INDEX.tsv) is searchable by ID or path.
+
 ## Authority and precedence
 
 Repository-wide experiment governance starts in `../../AGENTS.md`. The
@@ -12,6 +16,7 @@ canonical second-layer policies are:
 
 | Policy | Sole responsibility |
 | --- | --- |
+| [evaluation_policy.md](evaluation_policy.md) | New primary and fair comparisons, canonical protocol, grandfathered registrations and evidence. |
 | `experiment_notification_policy.md` | Experiment lifecycle, durable queue, launch eligibility, storage gates, event taxonomy, notification delivery, and harness acceptance tests. |
 | `watcher_policy.md` | Deterministic monitoring, incident fingerprints, bounded recovery transactions, repair authorization, independent review, and recovery proof. |
 | `generated_corpus_policy.md` | Generated-corpus structure, full-corpus gates, validator behavior, and corpus-to-cache provenance. |
@@ -22,7 +27,7 @@ this registry never grant runtime authority. When documents disagree, use this
 order:
 
 1. `AGENTS.md` safety and scientific-contract rules;
-2. the three canonical policies above;
+2. the four canonical policies above;
 3. the approved machine-readable contract and its durable ledger;
 4. experiment-specific operator notes and implementation scripts;
 5. historical analysis, handoffs, prompts, and summaries.
@@ -240,7 +245,7 @@ not authorize runtime actions.
 
 | File | Label | Purpose |
 | --- | --- | --- |
-| `phase_status.md` | `canonical` | Current scientific status and invalidation ledger across phases. |
+| `phase_status.md` | `canonical` | Phase history, naming and invalidations. For current research see [the handoff](../CURRENT.md). |
 | `best_results.md` | `canonical` | Current benchmark/result index with historical caveats. |
 | `caption_provenance_granularity_and_aes_controls.md` | `canonical` | Current caption-provenance and AES-control design guidance. |
 | `training_time_estimates.md` | `reference` | Runtime estimates only; remeasure before resource planning. |
@@ -336,6 +341,28 @@ implemented. Building the machine document catalog and the fleet-view command
 are separate future slices; neither is silently approximated from the legacy
 files listed here.
 
+## Reverse lookup and coverage
+
+The [inventory generator](../../scripts/experiment_index.py) enumerates every
+Git-tracked path under docs/experiments, including nested HARN evidence,
+archived documents, results, schemas and supporting files. The source path
+is the stable key when an ID is absent. JSON top-level experiment IDs, run
+IDs and recorded status are copied as historical metadata only. A dash means
+no value is recorded in that field. No number is guessed from a filename.
+Contract design and result references and explicit supersedes.contract edges
+are relative to docs/experiments. Known repository result copies are mapped
+separately from live report paths. Correction keys refer to headings in
+[CORRECTIONS.md](../CORRECTIONS.md). These rows cannot establish completion.
+
+Stage only approved new sources, then run
+`python scripts/experiment_index.py --write` and review the TSV diff.
+Run `python scripts/check_project_memory.py` to detect stale or missing rows,
+broken relationships and changed handoff decisions. Untracked files are
+counted separately and never silently published. In a clean checkout run
+`python scripts/check_project_memory.py --head --strict-sources` to reject
+untracked, non-ignored experiment files too. The inventory covers document
+metadata, not arbitrary content changes or the live fleet.
+
 ## Maintenance rules
 
 - Add every new experiment document to this registry in the same change.
@@ -349,3 +376,73 @@ files listed here.
   from filename or apparent age. Derive runtime state only from HARN evidence.
 - Archive or move files only after updating all inbound references and verifying
   that no active contract, script, ledger, or report depends on the old path.
+
+## Handoff evidence
+
+The [handoff checker](../../scripts/check_project_memory.py) derives the 197
+display value from the combined CE row using decimal rounding. For 264 it
+reads the paired fresh Arena estimate and interval directly. Subtracting the
+rounded arm means would give the wrong estimate. The two lp6k rates come
+from the corresponding fresh rows.
+
+The [223 hold](../hold_223.json) permits evidence inspection only. The
+[reader](../../scripts/handoff_evidence.py) checks the original design hash
+and renders the two operational paragraphs in CURRENT.md. Keep them together
+above the follow-up table. A new instruction requires evidence review and a
+coordinated change to the record, reader and tests. A memory edit can never
+grant runtime authority.
+
+## New canonical generation checks
+
+For newly registered primary and fair comparisons, use the
+[canonical policy](evaluation_policy.md) and its [machine-readable values](canonical_eval_cfg3_fidelity8_policy.json).
+The [generation guard](../../scripts/eval/check_canonical_eval.py) checks the
+resolved generation command at registration and again in the new HARN before
+GPU launch. Historical contracts and separately approved secondary protocols
+keep their own paths. The legacy eval.py help and default two-cell wrappers
+are not a source of canonical commands.
+
+The generation manifest contains the policy's exact `protocol_id` and
+`protocol`, a unique `label` containing `cfg3_fidelity8`, absolute `tsv`,
+`checkpoint` and `output` paths, `tsv_sha256`, and the full `argv` array.
+Use absolute Python and repository eval.py paths, separate flag/value tokens,
+one explicit conditioning mode and the label as a directory component.
+The reference TSV digest is pinned to the same 5,521-row MusicCaps file as
+114. Other datasets or encodings require provenance review.
+
+Run `python scripts/eval/check_canonical_eval.py MANIFEST.json` for an offline
+protocol check only. For new canonical generation actions use the
+[HARN adapter](../../scripts/experiment_harness/canonical_generation.py)
+from the owning controller. The generation manifest also binds
+`checkpoint_sha256`, `runtime_root` and a labeled `report` path. Use the same
+Python interpreter as the HARN and a dedicated owned 0700 root. Both targets
+must be fresh beneath it. Existing artifacts require the contract's separate
+resume or completion checks. This adapter never deletes or resumes outputs.
+
+Use [CanonicalPhase](../../scripts/experiment_harness/canonical_phase.py) for
+the first generation action of a new canonical HARN. Supply paths to the
+contract, preflight, ledger, queue and manifest, plus the action ID. Bind the
+phase code and policy in the runtime manifest. The first phase inputs must
+include the generation manifest, checkpoint and TSV with their SHA-256 values.
+Declare both output and report paths in the phase.
+
+1. Call `phase.register()` with a ready entry and a ledger containing
+   contract registration followed by passed preflight. Persist the returned
+   digest for independent controller approval. Never replace it on drift.
+2. Under the controller lease, transition to active and record resource
+   acquisition. The GPU resource ID must match the command's visible device.
+   Call `phase.launch(registered_digest=stored_digest, authorize=verify_live_gates)`.
+   The controller callback must authenticate the registered digest and check
+   process identity, locks, capacity, runtime provenance, notification delivery
+   and current eligibility. Only literal True permits the final checks.
+3. On rejection persist and notify HOLD through the controller. Never fall
+   back to another launcher. Supervise the returned child, apply postflight and
+   deliver terminal events under the original contract. Existing registrations
+   and approved secondary protocols keep their pinned code and rules.
+
+Run `python -B -m unittest scripts.tests.test_canonical_phase` with the project's
+jsonschema dependency. This [offline test](../../scripts/tests/test_canonical_phase.py)
+uses a temporary four-document bundle, synthetic inputs and an isolated CPU
+script in place of eval.py. It starts a real child and checks its arguments,
+working directory, exit and receipt. Approval and resource records are test
+fixtures. It neither contacts the scheduler nor validates GPU inference.

@@ -1,19 +1,19 @@
 # MeanAudio Repo Structure
 
-One-page map of the codebase. For setup / training commands see `CLAUDE.md`; for experiment status see `docs/experiments/phase_status.md`.
+One-page map of the codebase. Start with [AGENTS.md](AGENTS.md) for governance, [the handoff](docs/CURRENT.md) for current research and [model notes](docs/MODEL_NOTES.md) for training details.
 
 ```
 MeanAudio/
 ├── train.py                          # main training entrypoint (S1 or S2 per --variant)
 ├── eval.py                           # audio generation entrypoint (--variant + --use_meanflow)
-├── infer.py                          # single-prompt inference (no --no_q flag — see CLAUDE.md NEVER)
+├── infer.py                          # single-prompt inference (no --no_q flag — see CLAUDE.md)
 ├── demo.py                           # simple demo
 ├── test_meanaudio.py                 # minimal smoke test
 ├── set_training_stage.py             # patch runner to FluxAudio (S1) or MeanAudio (S2)
 ├── migrate_stage1_to_stage2_ckpt.py  # S1→S2 ckpt converter (needs ckpt_last.pth, not ema_final.pth)
-├── train_pipeline.sh                 # CANONICAL two-stage pipeline (S1 → migrate → S2 → eval)
+├── train_pipeline.sh                 # historical two-stage pipeline (S1 → migrate → S2 → eval)
 │
-├── CLAUDE.md                         # MUST READ — onboarding, NEVER list, q-flag rule, GPU policy
+├── CLAUDE.md                         # MUST READ — onboarding, shared rules, q flags, task routing
 ├── README.md / LICENSE / pyproject.toml
 ├── EXPERIMENT_LOG.md                 # early cumulative numbers (prefer docs/experiments/best_results.md)
 ├── STRUCTURE.md                      # this file
@@ -86,7 +86,7 @@ MeanAudio/
 |------|------|------|
 | `exps_nvme`（另有 `exps/`） | `~/exps_nvme/` | 訓練 checkpoint（NVMe 工作區） |
 | `hdd_exps` | `/mnt/HDD/kojiek/meanaudio_exps` | checkpoint 歸檔區（exps_nvme symlink 目標，不可刪） |
-| `eval_output_nvme` | `~/eval_output_nvme/` | 標準 eval（`mc_mf25_eval.sh`）輸出 |
+| `eval_output_nvme` | `~/eval_output_nvme/` | 舊兩格評估輸出。新主評估使用專屬 0700 runtime root |
 | `eval_output_home` | `~/eval_output/` | MF recaption 輸出（實體目錄，不是 symlink） |
 | `hdd_eval_output`（另有 `eval_output/`） | `/mnt/HDD/kojiek/MeanAudio_eval_output` | 舊 eval 音檔 |
 | `text_overlays` | `~/text_overlays/` | caption arm 的 T5/CLAP overlay（hardlink 共用） |
@@ -101,10 +101,10 @@ MeanAudio/
 
 ## Conventions
 
-- **Canonical pipeline**: `bash train_pipeline.sh` from repo root. Experiment-specific variants live in `scripts/training_pipelines/`.
+- **Pipeline implementation** in `train_pipeline.sh` includes legacy evaluation defaults. See [current policy](docs/experiments/evaluation_policy.md). Experiment-specific variants live in `scripts/training_pipelines/`.
 - **Eval q-flag**: `--no_q` for NoQ-trained models, `--quality_level N` for Q-trained. Mixing pollutes — see CLAUDE.md.
 - **4-token naming** (paper-facing): `{Caption}-{Sel}-{Q}` (e.g. `LP-Rnd-Q`). Phase IDs internal-only.
-- **Tmux for >5 min jobs**. Chain stages with `&&` plus `set -eo pipefail` (see `feedback_pipefail_silent_crash_2026_04_22.md`).
+- **Long jobs** require the approved HARN and queue controller. Use `set -eo pipefail` in shell drivers.
 - **Never edit `meanaudio/model/networks.py:MeanAudio`** (Stage 2 architecture).
 - **Never touch main repo from `.claude/worktrees/`** — always operate in `~/MeanAudio/`.
 - **Generated clutter** belongs in gitignored or hidden paths (`output/`, `wandb/`, `.archive/generated-output/`, `.archive/wandb-offline/`). Source backups belong in `.archive/source-backups/`.

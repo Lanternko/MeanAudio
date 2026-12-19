@@ -3,6 +3,18 @@
 These rules apply to every agent, watcher, supervisor, and experiment launched
 from this repository.
 
+## Task routing
+
+For research handoff, paper decisions, slides and recent experiment evidence,
+start with [docs/CURRENT.md](docs/CURRENT.md). Resolve stale claims through
+[corrections](docs/CORRECTIONS.md) and look up source IDs in the
+[generated inventory](docs/EXPERIMENT_INDEX.tsv). Search the historical
+[research index](docs/RESEARCH_INDEX.md) by ID only as needed. For model and
+conditioning details see [model notes](docs/MODEL_NOTES.md). For governance
+and evidence precedence see the [experiment registry](docs/experiments/README.md).
+Summaries never authorize execution. Keep shared decisions in this repository.
+After handoff edits run `python scripts/check_project_memory.py`.
+
 ## Operating priorities
 
 The goal is to keep a preregistered sequence of scientifically valid experiments
@@ -60,6 +72,12 @@ notify it, and preserve the next safe action.
   their preregistered protocol and order unless the responsible operator
   explicitly authorizes a replacement contract.
 - The detailed contract is `docs/experiments/evaluation_policy.md`.
+  New canonical HARNs must check the resolved generation command against the
+  [machine-readable protocol](docs/experiments/canonical_eval_cfg3_fidelity8_policy.json)
+  at registration and immediately before GPU launch using
+  [the new HARN adapter](scripts/experiment_harness/canonical_phase.py)
+  and its [protocol guard](scripts/eval/check_canonical_eval.py). Never infer
+  approval from a passing check, legacy CLI defaults or dual-cell wrappers.
 
 ## Harness and continuous queue
 
